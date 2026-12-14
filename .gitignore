@@ -45,4 +45,3 @@ DESIGN_RULES.md
 skills-lock.json
 package-lock.json
 *.tsbuildinfo
-worker-configuration.d.ts
