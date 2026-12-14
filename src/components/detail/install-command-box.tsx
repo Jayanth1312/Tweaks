@@ -28,6 +28,15 @@ const PM_PREFIX: Record<PackageManager, string> = {
   bun: "bun add",
 }
 
+const PM_EXEC_PREFIX: Record<PackageManager, string> = {
+  pnpm: "pnpm dlx",
+  npm: "npx",
+  yarn: "yarn dlx",
+  bun: "bunx",
+}
+
+const REGISTRY_ORIGIN = "https://tweaks.w1ne.workers.dev"
+
 function CopyInstallButton({ value }: { value: string }) {
   const [copied, setCopied] = useState(false)
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -70,11 +79,13 @@ function CopyInstallButton({ value }: { value: string }) {
 }
 
 interface InstallCommandBoxProps {
+  slug?: string
   packages?: string[]
   getCommand?: (pm: PackageManager) => string
 }
 
 export function InstallCommandBox({
+  slug,
   packages,
   getCommand,
 }: InstallCommandBoxProps) {
@@ -100,10 +111,15 @@ export function InstallCommandBox({
   }, [])
 
   const pkgString = packages?.join(" ") ?? ""
+  const registryArgs = slug
+    ? `shadcn@latest add ${REGISTRY_ORIGIN}/r/${slug}.json`
+    : ""
+  const commandPrefix = slug ? PM_EXEC_PREFIX[pm] : PM_PREFIX[pm]
+  const commandArgs = slug ? registryArgs : pkgString
   const command = getCommand
     ? getCommand(pm)
-    : pkgString
-      ? `${PM_PREFIX[pm]} ${pkgString}`
+    : commandArgs
+      ? `${commandPrefix} ${commandArgs}`
       : ""
 
   if (!command) return null
@@ -238,9 +254,9 @@ export function InstallCommandBox({
           <span className="text-(--color-fg)">{command}</span>
         ) : (
           <>
-            <span className="text-(--color-muted)">{PM_PREFIX[pm]}</span>
+            <span className="text-(--color-muted)">{commandPrefix}</span>
             <span className="ms-1.5 font-normal text-(--color-fg)">
-              {pkgString}
+              {commandArgs}
             </span>
           </>
         )}

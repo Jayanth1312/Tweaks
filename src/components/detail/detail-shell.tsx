@@ -47,22 +47,25 @@ function PreviewBottomBar({
   onTweaksOpenChange: (open: boolean) => void
 }) {
   const [, setResetNonce] = usePreviewControl(`${meta.slug}-reset-nonce`, "")
-  const hasInstallPackages = Boolean(
-    meta.installPackages && meta.installPackages.length > 0
+  const hasInstallCommand = Boolean(
+    meta.slug || (meta.installPackages && meta.installPackages.length > 0)
   )
 
   return (
     <div
       className={cn(
         "pointer-events-auto absolute bottom-0 left-1/2 z-40 flex -translate-x-1/2 items-center justify-center gap-1.5 pb-[env(safe-area-inset-bottom)] max-[359px]:gap-1 sm:gap-2",
-        hasInstallPackages
+        hasInstallCommand
           ? "w-fit max-w-[calc(100%-0.5rem)] flex-row sm:w-full sm:max-w-lg md:max-w-xl"
           : "w-fit"
       )}
     >
-      {hasInstallPackages && meta.installPackages && (
+      {hasInstallCommand && (
         <div className="min-w-0 flex-none sm:flex-1">
-          <InstallCommandBox packages={meta.installPackages} />
+          <InstallCommandBox
+            slug={meta.slug}
+            packages={meta.installPackages}
+          />
         </div>
       )}
 
@@ -127,7 +130,7 @@ function PreviewBottomBar({
           meta={meta}
           open={tweaksOpen}
           onOpenChange={onTweaksOpenChange}
-          hasBottomInstall={hasInstallPackages}
+          hasBottomInstall={hasInstallCommand}
           inline
         />
       </div>

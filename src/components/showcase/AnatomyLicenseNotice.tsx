@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { ExternalLink } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 
 const ICON_CLASS =
   "hit-area-44 inline-flex touch-manipulation items-center justify-center text-(--color-muted) hover:text-(--color-fg)"
+const HOVER_CLOSE_DELAY_MS = 120
 
 function InfoIcon() {
   return (
@@ -33,10 +34,33 @@ export function AnatomyLicenseNotice({ className }: { className?: string }) {
   const [coords, setCoords] = useState<{ bottom: number; right: number } | null>(
     null
   )
+  const tooltipId = useId()
   const triggerRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const lastPointerTypeRef = useRef<string>("")
   const mounted = useMounted()
   const reduceMotion = useReducedMotion()
+
+  const clearCloseTimer = useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      clearTimeout(closeTimerRef.current)
+      closeTimerRef.current = null
+    }
+  }, [])
+
+  const scheduleClose = useCallback(() => {
+    clearCloseTimer()
+    closeTimerRef.current = setTimeout(() => {
+      closeTimerRef.current = null
+      setOpen(false)
+    }, HOVER_CLOSE_DELAY_MS)
+  }, [clearCloseTimer])
+
+  const openFromHover = useCallback(() => {
+    clearCloseTimer()
+    setOpen(true)
+  }, [clearCloseTimer])
 
   const updateCoords = useCallback(() => {
     const trigger = triggerRef.current
@@ -47,6 +71,8 @@ export function AnatomyLicenseNotice({ className }: { className?: string }) {
     setCoords({ bottom, right })
   }, [])
 
+  useEffect(() => clearCloseTimer, [clearCloseTimer])
+
   useEffect(() => {
     if (!open) return
     updateCoords()
@@ -54,10 +80,14 @@ export function AnatomyLicenseNotice({ className }: { className?: string }) {
       const target = e.target as Node
       if (triggerRef.current?.contains(target)) return
       if (panelRef.current?.contains(target)) return
+      clearCloseTimer()
       setOpen(false)
     }
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false)
+      if (e.key === "Escape") {
+        clearCloseTimer()
+        setOpen(false)
+      }
     }
     window.addEventListener("resize", updateCoords)
     window.addEventListener("scroll", updateCoords, true)
@@ -69,7 +99,7 @@ export function AnatomyLicenseNotice({ className }: { className?: string }) {
       document.removeEventListener("pointerdown", handlePointerDown)
       document.removeEventListener("keydown", handleKeyDown)
     }
-  }, [open, updateCoords])
+  }, [open, updateCoords, clearCloseTimer])
 
   return (
     <>
@@ -80,11 +110,40 @@ export function AnatomyLicenseNotice({ className }: { className?: string }) {
         size="icon"
         hoverSound={false}
         aria-label="Blueprint diagram attribution"
+        aria-describedby={open ? tooltipId : undefined}
         aria-expanded={open}
+        onPointerDown={(e) => {
+          lastPointerTypeRef.current = e.pointerType
+        }}
+        onPointerEnter={(e) => {
+          if (e.pointerType !== "touch") {
+            openFromHover()
+          }
+        }}
+        onPointerLeave={(e) => {
+          if (e.pointerType !== "touch") {
+            scheduleClose()
+          }
+        }}
+        onFocus={() => {
+          if (lastPointerTypeRef.current !== "touch") {
+            openFromHover()
+          }
+        }}
+        onBlur={(e) => {
+          const next = e.relatedTarget as Node | null
+          if (next && panelRef.current?.contains(next)) return
+          scheduleClose()
+        }}
         onClick={(e) => {
           e.preventDefault()
           e.stopPropagation()
-          setOpen((v) => !v)
+          clearCloseTimer()
+          if (lastPointerTypeRef.current === "touch") {
+            setOpen((v) => !v)
+          } else {
+            setOpen(true)
+          }
         }}
         className={cn(ICON_CLASS, className)}
       >
@@ -96,7 +155,29 @@ export function AnatomyLicenseNotice({ className }: { className?: string }) {
             {open && coords && (
               <motion.div
                 ref={panelRef}
-                role="note"
+                id={tooltipId}
+                role="tooltip"
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== "touch") {
+                    openFromHover()
+                  }
+                }}
+                onPointerLeave={(e) => {
+                  if (e.pointerType !== "touch") {
+                    scheduleClose()
+                  }
+                }}
+                onBlur={(e) => {
+                  const next = e.relatedTarget as Node | null
+                  if (
+                    next &&
+                    (triggerRef.current?.contains(next) ||
+                      panelRef.current?.contains(next))
+                  ) {
+                    return
+                  }
+                  scheduleClose()
+                }}
                 initial={
                   reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 4 }
                 }

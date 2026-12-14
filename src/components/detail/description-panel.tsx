@@ -432,11 +432,15 @@ export function DescriptionPanel({
             </div>
           )}
 
-          {item.installPackages && item.installPackages.length > 0 && (
+          {(item.slug ||
+            (item.installPackages && item.installPackages.length > 0)) && (
             <div className="detail-section">
               <SectionLabel>Installation</SectionLabel>
               <div className="w-full pt-1">
-                <InstallCommandBox packages={item.installPackages} />
+                <InstallCommandBox
+                  slug={item.slug}
+                  packages={item.installPackages}
+                />
               </div>
             </div>
           )}
