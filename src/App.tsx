@@ -5,9 +5,9 @@ import { ComponentPage } from "@/pages/ComponentPage"
 import { Components } from "@/pages/Components"
 import { Home } from "@/pages/Home"
 import { NotFound } from "@/pages/NotFound"
+import { PageDetail } from "@/pages/PageDetail"
+import { Pages } from "@/pages/Pages"
 import { PreviewPage } from "@/pages/PreviewPage"
-import { ToolPage } from "@/pages/ToolPage"
-import { Tools } from "@/pages/Tools"
 
 export function App() {
   return (
@@ -15,10 +15,10 @@ export function App() {
       <Layout>
         <Switch>
           <Route path="/" component={Home} />
-          <Route path="/tools" component={Tools} />
-          <Route path="/tools/:slug" component={ToolPage} />
           <Route path="/components" component={Components} />
           <Route path="/components/:slug" component={ComponentPage} />
+          <Route path="/pages" component={Pages} />
+          <Route path="/pages/:slug" component={PageDetail} />
           <Route path="/preview/:slug" component={PreviewPage} />
           <Route component={NotFound} />
         </Switch>

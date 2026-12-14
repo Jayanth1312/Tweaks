@@ -3,18 +3,36 @@ import { PreviewControlProvider } from "@/components/detail/preview-controls"
 import { BackLink } from "@/components/layout/BackLink"
 import { ThemeToggleButton } from "@/components/ThemeToggleButton"
 import { getComponentBySlug } from "@/components-library/registry"
+import { getPageBySlug } from "@/pages-library/registry"
 import { NotFound } from "@/pages/NotFound"
 import "@/components/detail/detail-layout.css"
 
 export function PreviewPage() {
   const { slug } = useParams<{ slug: string }>()
-  const item = slug ? getComponentBySlug(slug) : undefined
+  const componentItem = slug ? getComponentBySlug(slug) : undefined
+  const pageItem = slug && !componentItem ? getPageBySlug(slug) : undefined
+  const item = componentItem ?? pageItem
 
   if (!item) {
     return <NotFound />
   }
 
   const ShowcaseComponent = item.component
+
+  if (pageItem) {
+    return (
+      <PreviewControlProvider>
+        <div className="relative min-h-dvh w-full overflow-y-auto font-sans">
+          <div className="detail-elevated-pill fixed top-3 right-3 z-50 flex items-center rounded-[16px] p-1 sm:top-4 sm:right-4">
+            <ThemeToggleButton
+              className="hit-area-44 size-9 rounded-[12px] bg-(--color-surface) text-(--color-muted) hover:bg-(--color-surface-2) hover:text-(--color-fg)"
+            />
+          </div>
+          <ShowcaseComponent meta={item} standalone />
+        </div>
+      </PreviewControlProvider>
+    )
+  }
 
   return (
     <PreviewControlProvider>

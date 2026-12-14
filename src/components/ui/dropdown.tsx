@@ -1,7 +1,6 @@
 import * as React from "react"
 import { Check } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { springs } from "@/lib/motion-tokens"
 import { playClickSound, playHoverSound } from "@/lib/sound"
 import { cn } from "@/lib/utils"
 
@@ -175,7 +174,7 @@ export function DropdownTrigger({
         }`,
         transition: prefersReducedMotion
           ? "none"
-          : `transform ${BOUNCE_DUR} ${BOUNCE_SPRING}, background-color 220ms ease, box-shadow 220ms ease`,
+          : "transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, box-shadow 180ms ease",
         WebkitTapHighlightColor: "transparent",
         ...style,
       }}
@@ -331,7 +330,9 @@ export function DropdownContent({
                 : { opacity: 0, scale: 0.96, y: side === "top" ? 4 : -4 }
             }
             transition={
-              prefersReducedMotion ? { duration: 0 } : springs.overshoot
+              prefersReducedMotion
+                ? { duration: 0 }
+                : { duration: 0.16, ease: [0.22, 1, 0.36, 1] }
             }
             style={{
               transformOrigin: side === "top" ? "bottom center" : "top center",
@@ -367,7 +368,7 @@ export function DropdownContent({
 export interface DropdownItemProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: React.ReactNode
-  shortcut?: string
+  shortcut?: React.ReactNode
   destructive?: boolean
   closeOnSelect?: boolean
 }
@@ -442,9 +443,9 @@ export function DropdownItem({
           {icon}
         </span>
       )}
-      <span className="min-w-0 flex-1 truncate">{children}</span>
+      <span className="min-w-0 flex-1 truncate leading-4">{children}</span>
       {shortcut && (
-        <span className="ml-auto font-mono text-[11px] text-(--color-subtle)">
+        <span className="ml-auto inline-flex min-w-5 shrink-0 items-center justify-center font-mono text-[11px] leading-none text-(--color-subtle)">
           {shortcut}
         </span>
       )}
@@ -581,7 +582,7 @@ export function DropdownSeparator({
   return (
     <div
       role="separator"
-      className={cn("relative z-10 my-1 h-px bg-(--color-border)", className)}
+      className={cn("relative z-10 my-1 h-0 border-t border-(--color-border)", className)}
       {...props}
     />
   )

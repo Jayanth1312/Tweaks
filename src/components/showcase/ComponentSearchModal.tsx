@@ -11,15 +11,14 @@ import {
 } from "react"
 import { createPortal } from "react-dom"
 import {
+  AppWindowMac,
   Compass,
   Home,
   Layers,
   Moon,
-  SlidersHorizontal,
   Sun,
   Volume2,
   VolumeX,
-  Wrench,
 } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { useLocation } from "wouter"
@@ -47,7 +46,6 @@ import {
   toggleSoundMuted,
 } from "@/lib/sound"
 import { useTheme } from "@/lib/theme"
-import { TOOLS_REGISTRY } from "@/tools/registry"
 
 const PAGES = [
   {
@@ -67,12 +65,12 @@ const PAGES = [
     icon: <Layers aria-hidden="true" />,
   },
   {
-    id: "page-tools",
-    label: "Tools",
-    detail: "Interactive geometry & design tools",
-    href: "/tools",
-    keywords: ["nested", "radius", "utilities"],
-    icon: <Wrench aria-hidden="true" />,
+    id: "page-pages",
+    label: "Pages",
+    detail: "Full-page templates & flows",
+    href: "/pages",
+    keywords: ["pages", "templates", "auth", "signin"],
+    icon: <AppWindowMac aria-hidden="true" />,
   },
 ] as const
 
@@ -327,27 +325,6 @@ export function ComponentSearchProvider({
                               className="ml-auto truncate text-xs font-normal text-(--color-subtle)"
                             >
                               {item.category}
-                            </span>
-                          </CommandMenuItem>
-                        ))}
-                      </CommandMenuGroup>
-
-                      <CommandMenuGroup>
-                        <CommandMenuGroupLabel>Tools</CommandMenuGroupLabel>
-                        {TOOLS_REGISTRY.map((tool) => (
-                          <CommandMenuItem
-                            key={tool.slug}
-                            value={tool.title}
-                            keywords={[tool.slug, tool.blurb]}
-                            onSelect={() => navigate(`/tools/${tool.slug}`)}
-                          >
-                            <SlidersHorizontal aria-hidden="true" />
-                            <span className="truncate">{tool.title}</span>
-                            <span
-                              aria-hidden="true"
-                              className="ml-auto hidden truncate text-xs font-normal text-(--color-subtle) sm:inline"
-                            >
-                              Tool
                             </span>
                           </CommandMenuItem>
                         ))}

@@ -28,6 +28,7 @@ import {
   groupComponentsByCategory,
   type ComponentEntry,
 } from "@/components-library/registry"
+import { PAGES_REGISTRY } from "@/pages-library/registry"
 import { playSidebarHoverSound } from "@/lib/sound"
 import { cn } from "@/lib/utils"
 import { useSidebar } from "./sidebar-provider"
@@ -362,6 +363,7 @@ function NavItem({
   listKey,
   position,
   onSelect,
+  hrefPrefix = "/components",
 }: {
   item: ComponentEntry
   isActive: boolean
@@ -372,6 +374,7 @@ function NavItem({
   listKey: string
   position: number
   onSelect?: () => void
+  hrefPrefix?: string
 }) {
   const baseWidth = isActive ? NAV_LINE_ACTIVE : NAV_LINE_BASE
   const lineWidth = useSpring(baseWidth, LINE_SPRING)
@@ -482,7 +485,7 @@ function NavItem({
   return (
     <Link
       ref={itemRef}
-      href={`/components/${item.slug}`}
+      href={`${hrefPrefix}/${item.slug}`}
       className="group sidebar-nav-item relative flex h-px cursor-pointer touch-manipulation items-center gap-3"
       onClick={() => {
         onSelect?.()
@@ -559,6 +562,7 @@ function SidebarNav({
 }) {
   const params = useParams<{ slug?: string }>()
   const [pathname] = useLocation()
+  const isPageRoute = pathname.startsWith("/pages/") && pathname !== "/pages"
   const activeId = typeof params?.slug === "string" ? params.slug : null
   const [sortById, setSortById] = useState(true)
   const [hoveredItem, setHoveredItem] = useState<ComponentEntry | null>(null)
@@ -645,8 +649,8 @@ function SidebarNav({
       <div className="relative flex h-full w-full flex-col overflow-hidden bg-transparent">
         <div className="flex shrink-0 items-center justify-between px-3 pt-3 pb-2">
           <BackLink
-            href="/components"
-            label="Components"
+            href={isPageRoute ? "/pages" : "/components"}
+            label={isPageRoute ? "Pages" : "Components"}
             onClick={onNavigate}
           />
           {onClose && (
@@ -692,26 +696,49 @@ function SidebarNav({
               href="/"
               onSelect={onNavigate}
             />
-            <Separator />
+            <Separator count={4} />
+
             <NavSectionHeader
-              title="Tools"
-              active={pathname.startsWith("/tools")}
-              href="/tools"
+              title="Pages"
+              active={isPageRoute}
+              href="/pages"
               onSelect={onNavigate}
             />
+            <Separator listKey="pages" position={-0.5} />
+            {PAGES_REGISTRY.map((item, index) => {
+              const isActive = isPageRoute && activeId === item.slug
+              return (
+                <Fragment key={item.slug}>
+                  <NavItem
+                    item={item}
+                    isActive={isActive}
+                    itemRef={isActive ? activeRef : undefined}
+                    number={index}
+                    listKey="pages"
+                    position={index}
+                    hrefPrefix="/pages"
+                    onSelect={onNavigate}
+                    {...hoverHandlers(item, "pages", index)}
+                  />
+                  {index !== PAGES_REGISTRY.length - 1 && (
+                    <Separator listKey="pages" position={index + 0.5} />
+                  )}
+                </Fragment>
+              )
+            })}
             <Separator count={4} />
 
             {sortById ? (
               <>
                 <NavSectionHeader
                   title="Components"
-                  active
+                  active={!isPageRoute}
                   href="/components"
                   onSelect={onNavigate}
                 />
                 <Separator listKey="all" position={-0.5} />
                 {sortedById.map((item, index) => {
-                  const isActive = activeId === item.slug
+                  const isActive = !isPageRoute && activeId === item.slug
                   return (
                     <Fragment key={item.slug}>
                       <NavItem
@@ -736,13 +763,13 @@ function SidebarNav({
                 <Fragment key={group.category}>
                   <NavSectionHeader
                     title={group.category}
-                    active
+                    active={!isPageRoute}
                     href="/components"
                     onSelect={onNavigate}
                   />
                   <Separator listKey={group.category} position={-0.5} />
                   {group.items.map((item, index) => {
-                    const isActive = activeId === item.slug
+                    const isActive = !isPageRoute && activeId === item.slug
                     return (
                       <Fragment key={item.slug}>
                         <NavItem
@@ -782,7 +809,8 @@ export function Sidebar({ mobileHidden = false }: { mobileHidden?: boolean }) {
   const { showSidebar, toggleSidebar, setShowSidebar } = useSidebar()
   const reduceMotion = useReducedMotion() ?? false
   const shouldShowSidebar =
-    pathname.startsWith("/components/") && pathname !== "/components"
+    (pathname.startsWith("/components/") && pathname !== "/components") ||
+    (pathname.startsWith("/pages/") && pathname !== "/pages")
 
   if (!shouldShowSidebar) return null
 

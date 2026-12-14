@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
 import { AnatomyLicenseNotice } from "@/components/showcase/AnatomyLicenseNotice"
 import { AnimatedTitle } from "@/components/showcase/AnimatedTitle"
+import { CatalogHeaderDropdown } from "@/components/showcase/CatalogHeaderDropdown"
 import { useComponentSearch } from "@/components/showcase/ComponentSearchModal"
 import {
   COMPONENTS_REGISTRY,
@@ -183,13 +184,7 @@ export function Components() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 -bottom-6 -z-10 bg-linear-to-b from-(--color-bg) via-(--color-bg)/85 to-transparent"
         />
-        <AnimatedTitle
-          title="Components"
-          right={`(${COMPONENTS_REGISTRY.length})`}
-          inline
-          className="min-w-0 text-lg font-normal tracking-tight text-foreground sm:text-xl"
-          rightClassName="font-normal text-(--color-muted) tabular-nums opacity-60"
-        />
+        <CatalogHeaderDropdown current="components" />
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <SearchButton />
           <Button

@@ -2,9 +2,7 @@
 
 A collection of crafted React UI components with spring-driven motion, squircle geometry, dual-theme tokens, and an interactive component studio.
 
-![Tweaks Home](./src/assets/home.png)
-
-![Components Gallery](./src/assets/components-list.png)
+![Tweaks Home](./src/assets/readme-image.svg)
 
 ## Features
 
@@ -63,5 +61,3 @@ A new **Pages** section featuring prebuilt, production-ready page templates:
 - Landing Page
 - Email
 - Dashboard
-- Sign Up / Sign In Page
-- ...and many more

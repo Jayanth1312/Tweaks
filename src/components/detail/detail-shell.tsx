@@ -146,7 +146,8 @@ interface DetailShellProps {
 function DetailShellInner({ meta, children }: DetailShellProps) {
   const [pathname] = useLocation()
   const hasSidebar =
-    pathname.startsWith("/components/") && pathname !== "/components"
+    (pathname.startsWith("/components/") && pathname !== "/components") ||
+    (pathname.startsWith("/pages/") && pathname !== "/pages")
   const [infoOpen, setInfoOpen] = useState(false)
   const [codeOpen, setCodeOpen] = useState(false)
   const openedDirectlyToCodeRef = useRef(false)

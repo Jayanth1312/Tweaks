@@ -71,6 +71,8 @@ export interface ComponentMeta {
 
 export interface ComponentShowcaseProps {
   meta: ComponentMeta
+  standalone?: boolean
+  thumbnail?: boolean
 }
 
 export interface ComponentEntry extends ComponentMeta {

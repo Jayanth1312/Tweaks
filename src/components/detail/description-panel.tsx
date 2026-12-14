@@ -4,7 +4,7 @@ import { Check } from "runeicons-react/icons/Check"
 import { Copy } from "runeicons-react/icons/Copy"
 import { Volume2 } from "runeicons-react/icons/Volume2"
 import { VolumeOff } from "runeicons-react/icons/VolumeOff"
-import { Link, useLocation } from "wouter"
+import { useLocation } from "wouter"
 import type { ComponentMeta } from "@/components-library/registry"
 import { ThemeToggleButton } from "@/components/ThemeToggleButton"
 import { Button } from "@/components/ui/button"
@@ -259,14 +259,14 @@ export function DetailToolbar({
           hoverSound={false}
           className={cn(squareButtonBase, squareButtonInactive)}
         >
-          <Link
+          <a
             href={`/preview/${item.slug}`}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="View standalone preview"
           >
             <ExternalLinkIcon className="h-[18px] w-[18px]" />
-          </Link>
+          </a>
         </Button>
       </Tooltip>
 
@@ -333,7 +333,8 @@ export function DescriptionPanel({
   onCloseCode,
   onOpenCode,
 }: DescriptionPanelProps) {
-  const [, navigate] = useLocation()
+  const [location, navigate] = useLocation()
+  const isPageRoute = location.startsWith("/pages/")
   const screenSize = useScreenSize()
   const isMobile = screenSize.lessThan("md")
   const reduceMotion = useReducedMotion() ?? false
@@ -379,13 +380,13 @@ export function DescriptionPanel({
               Home
             </BreadcrumbLink>
             <BreadcrumbLink
-              href="/components"
+              href={isPageRoute ? "/pages" : "/components"}
               onClick={(e) => {
                 e.preventDefault()
-                navigate("/components")
+                navigate(isPageRoute ? "/pages" : "/components")
               }}
             >
-              Components
+              {isPageRoute ? "Pages" : "Components"}
             </BreadcrumbLink>
             <BreadcrumbItem current>{item.title}</BreadcrumbItem>
           </Breadcrumbs>

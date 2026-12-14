@@ -190,6 +190,12 @@ export function Home() {
             <p className="text-[17px] text-muted-foreground sm:text-xl">
               <span className="border-b border-dashed border-blue-500 dark:border-blue-600">
                 Components
+              </span>{ " " }
+              <span>
+                &
+              </span>{ " " }
+              <span className="border-b border-dashed border-amber-500 dark:border-amber-600">
+                Pages
               </span>
             </p>
           </div>

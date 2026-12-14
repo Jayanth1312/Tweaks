@@ -5,21 +5,31 @@ import type { Plugin } from "vite"
 interface RegistryFileEntry {
   path: string
   content: string
-  type: "registry:ui" | "registry:lib" | "registry:hook" | "registry:file"
+  type:
+    | "registry:ui"
+    | "registry:lib"
+    | "registry:hook"
+    | "registry:file"
+    | "registry:page"
+  target?: string
 }
 
 interface RegistryItem {
   $schema: string
   name: string
-  type: "registry:ui"
+  type: "registry:ui" | "registry:block"
   title: string
   description: string
   dependencies?: string[]
+  registryDependencies?: string[]
   files: RegistryFileEntry[]
 }
 
+const REGISTRY_ORIGIN = "https://tweaks.w1ne.workers.dev"
+
 function getFileType(relPath: string): RegistryFileEntry["type"] {
   if (relPath.startsWith("components/ui/")) return "registry:ui"
+  if (relPath.startsWith("pages-library/")) return "registry:page"
   if (relPath.startsWith("lib/")) return "registry:lib"
   if (relPath.startsWith("hooks/")) return "registry:hook"
   return "registry:file"
@@ -41,14 +51,18 @@ function extractStringField(block: string, field: string): string | undefined {
   return match ? unescapeJsString(match[1]) : undefined
 }
 
-function extractInstallPackages(block: string): string[] {
-  const match = block.match(/\binstallPackages:\s*\[([\s\S]*?)\]/)
+function extractStringArrayField(block: string, field: string): string[] {
+  const match = block.match(new RegExp(`\\b${field}:\\s*\\[([\\s\\S]*?)\\]`))
   if (!match) return []
-  const packages: string[] = []
+  const values: string[] = []
   for (const item of match[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)) {
-    packages.push(unescapeJsString(item[1]))
+    values.push(unescapeJsString(item[1]))
   }
-  return packages
+  return values
+}
+
+function extractInstallPackages(block: string): string[] {
+  return extractStringArrayField(block, "installPackages")
 }
 
 function extractLoadFilePaths(block: string): string[] {
@@ -62,14 +76,19 @@ function extractLoadFilePaths(block: string): string[] {
   return paths
 }
 
-function buildRegistryItems(rootDir: string): RegistryItem[] {
-  const srcDir = path.join(rootDir, "src")
-  const registryPath = path.join(srcDir, "components-library", "registry.ts")
+function parseRegistrySource(
+  srcDir: string,
+  registryRelPath: string,
+  exportName: string,
+  itemType: RegistryItem["type"]
+): RegistryItem[] {
+  const registryPath = path.join(srcDir, registryRelPath)
+  if (!fs.existsSync(registryPath)) return []
   const sourceText = fs.readFileSync(registryPath, "utf8")
 
-  const arrayStart = sourceText.indexOf("export const COMPONENTS_REGISTRY")
+  const arrayStart = sourceText.indexOf(`export const ${exportName}`)
   if (arrayStart === -1) {
-    throw new Error("Could not find COMPONENTS_REGISTRY in registry.ts")
+    throw new Error(`Could not find ${exportName} in ${registryRelPath}`)
   }
   const registryBody = sourceText.slice(arrayStart)
   const entryStarts = [...registryBody.matchAll(/\n {2}\{\n {4}slug:\s*"/g)]
@@ -88,6 +107,13 @@ function buildRegistryItems(rootDir: string): RegistryItem[] {
     const title = extractStringField(block, "title")
     const blurb = extractStringField(block, "blurb")
     const dependencies = extractInstallPackages(block)
+    const rawRegistryDeps = extractStringArrayField(
+      block,
+      "registryDependencies"
+    )
+    const registryDependencies = rawRegistryDeps.map(
+      (dep) => `${REGISTRY_ORIGIN}/r/${dep}.json`
+    )
     const filePaths = extractLoadFilePaths(block)
 
     if (!slug || !title || filePaths.length === 0) continue
@@ -95,25 +121,48 @@ function buildRegistryItems(rootDir: string): RegistryItem[] {
     const files: RegistryFileEntry[] = filePaths.map((relPath) => {
       const absPath = path.join(srcDir, relPath)
       const content = fs.readFileSync(absPath, "utf8")
+      const fileType = getFileType(relPath)
       return {
         path: relPath,
         content,
-        type: getFileType(relPath),
+        type: fileType,
+        ...(fileType === "registry:page"
+          ? { target: `src/pages/${slug}.tsx` }
+          : {}),
       }
     })
 
     items.push({
       $schema: "https://ui.shadcn.com/schema/registry-item.json",
       name: slug,
-      type: "registry:ui",
+      type: itemType,
       title,
       description: blurb ?? "",
       ...(dependencies.length > 0 ? { dependencies } : {}),
+      ...(registryDependencies.length > 0 ? { registryDependencies } : {}),
       files,
     })
   }
 
   return items
+}
+
+function buildRegistryItems(rootDir: string): RegistryItem[] {
+  const srcDir = path.join(rootDir, "src")
+  return [
+    ...parseRegistrySource(
+      srcDir,
+      "components-library/registry.ts",
+      "COMPONENTS_REGISTRY",
+      "registry:ui"
+    ),
+    ...parseRegistrySource(
+      srcDir,
+      "pages-library/registry.ts",
+      "PAGES_REGISTRY",
+      "registry:block"
+    ),
+  ]
 }
 
 function buildRegistryFilesMap(rootDir: string): Map<string, string> {

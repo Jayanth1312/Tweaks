@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Copy, Layers, Settings, Trash2 } from "lucide-react"
+import { Copy, Delete, Layers, Settings, Trash2 } from "lucide-react"
 import { ComponentBlueprint } from "@/components/blueprint/ComponentBlueprints"
 import { usePreviewControl } from "@/components/detail/preview-controls"
 import { useTweakString } from "@/components/detail/tweaks-config"
@@ -65,7 +65,7 @@ export default function DropdownShowcase({ meta }: ComponentShowcaseProps) {
           <DropdownItem
             destructive
             icon={<Trash2 className="size-4" />}
-            shortcut="⌫"
+            shortcut={<Delete className="size-3.5" />}
           >
             Delete layer
           </DropdownItem>

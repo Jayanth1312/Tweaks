@@ -13,7 +13,7 @@ export function NotFound() {
           Page not found
         </h1>
         <p className="text-sm text-muted-foreground">
-          The page or tool you are looking for doesn&apos;t exist.
+          The page you are looking for doesn&apos;t exist.
         </p>
       </div>
 
@@ -34,10 +34,10 @@ export function NotFound() {
         </Link>
 
         <Link
-          href="/tools"
+          href="/components"
           className="hit-area-44 touch-manipulation text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          Browse tools
+          Browse components
         </Link>
       </div>
     </section>

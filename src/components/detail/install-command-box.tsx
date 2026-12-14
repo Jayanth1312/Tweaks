@@ -89,7 +89,7 @@ export function InstallCommandBox({
   packages,
   getCommand,
 }: InstallCommandBoxProps) {
-  const [pm, setPm] = useState<PackageManager>("pnpm")
+  const [pm, setPm] = useState<PackageManager>("bun")
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)

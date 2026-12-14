@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { useLocation, useRoute } from "wouter"
 import { getComponentBySlug } from "@/components-library/registry"
+import { getPageBySlug } from "@/pages-library/registry"
 import { cn } from "@/lib/utils"
 import { Footer } from "./Footer"
 import { Header } from "./Header"
@@ -12,13 +13,20 @@ interface LayoutProps {
 export function Layout({ children }: LayoutProps) {
   const [location] = useLocation()
   const [isComponentDetail, componentParams] = useRoute("/components/:slug")
+  const [isPageDetail, pageParams] = useRoute("/pages/:slug")
   const [isComponentPreview, previewParams] = useRoute("/preview/:slug")
 
   const isStudioPage =
     (isComponentDetail &&
       Boolean(componentParams?.slug && getComponentBySlug(componentParams.slug))) ||
+    (isPageDetail &&
+      Boolean(pageParams?.slug && getPageBySlug(pageParams.slug))) ||
     (isComponentPreview &&
-      Boolean(previewParams?.slug && getComponentBySlug(previewParams.slug)))
+      Boolean(
+        previewParams?.slug &&
+          (getComponentBySlug(previewParams.slug) ||
+            getPageBySlug(previewParams.slug))
+      ))
 
   if (isStudioPage) {
     return <>{children}</>
@@ -26,8 +34,11 @@ export function Layout({ children }: LayoutProps) {
 
   const isHome = location === "/"
   const isComponentsShowcase =
-    location === "/components" || location === "/components/"
-  const isWide = location === "/tools" || isComponentsShowcase
+    location === "/components" ||
+    location === "/components/" ||
+    location === "/pages" ||
+    location === "/pages/"
+  const isWide = isComponentsShowcase
 
   return (
     <div
