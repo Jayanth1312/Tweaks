@@ -1,0 +1,403 @@
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
+import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import { useLocation } from "wouter"
+import { RotateCcw } from "runeicons-react/icons/RotateCcw"
+import type { ComponentMeta } from "@/components-library/registry"
+import { Button } from "@/components/ui/button"
+import { useScreenSize } from "@/hooks/use-screen-size"
+import { toggleSoundMuted } from "@/lib/sound"
+import { cn } from "@/lib/utils"
+import { bottomBarIconButtonClass } from "./bottom-bar-button"
+import { DescriptionPanel, DetailToolbar } from "./description-panel"
+import { InspectOverlay } from "./inspect-overlay"
+import { InstallCommandBox } from "./install-command-box"
+import { PreviewControlProvider, usePreviewControl } from "./preview-controls"
+import { Sidebar } from "./sidebar"
+import { SidebarProvider, useSidebar } from "./sidebar-provider"
+import { Tooltip } from "./tooltip"
+import { TweaksPanel } from "./tweaks-panel"
+import "./detail-layout.css"
+
+function PreviewStage({
+  slug,
+  children,
+}: {
+  slug: string
+  children: ReactNode
+}) {
+  const [resetNonce] = usePreviewControl(`${slug}-reset-nonce`, "")
+  return (
+    <div key={resetNonce} className="h-full w-full">
+      {children}
+    </div>
+  )
+}
+
+function PreviewBottomBar({
+  meta,
+  inspecting,
+  onToggleInspect,
+  tweaksOpen,
+  onTweaksOpenChange,
+}: {
+  meta: ComponentMeta
+  inspecting: boolean
+  onToggleInspect: () => void
+  tweaksOpen: boolean
+  onTweaksOpenChange: (open: boolean) => void
+}) {
+  const [, setResetNonce] = usePreviewControl(`${meta.slug}-reset-nonce`, "")
+  const hasInstallPackages = Boolean(
+    meta.installPackages && meta.installPackages.length > 0
+  )
+
+  return (
+    <div
+      className={cn(
+        "pointer-events-auto absolute bottom-0 left-1/2 z-40 flex -translate-x-1/2 items-center justify-center gap-1.5 pb-[env(safe-area-inset-bottom)] max-[359px]:gap-1 sm:gap-2",
+        hasInstallPackages
+          ? "w-fit max-w-[calc(100%-0.5rem)] flex-row sm:w-full sm:max-w-lg md:max-w-xl"
+          : "w-fit"
+      )}
+    >
+      {hasInstallPackages && meta.installPackages && (
+        <div className="min-w-0 flex-none sm:flex-1">
+          <InstallCommandBox packages={meta.installPackages} />
+        </div>
+      )}
+
+      <div className="flex shrink-0 items-center justify-center gap-1.5 max-[359px]:gap-1 sm:gap-2">
+        <Tooltip content="Reset preview" side="top">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            hoverSound={false}
+            aria-label="Reset preview"
+            onClick={() => {
+              setResetNonce(String(Date.now()))
+            }}
+            className={bottomBarIconButtonClass}
+          >
+            <RotateCcw size={16} />
+          </Button>
+        </Tooltip>
+
+        <Tooltip
+          content={inspecting ? "Close inspector (Esc)" : "Inspect (I)"}
+          side="top"
+        >
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            hoverSound={false}
+            aria-label={inspecting ? "Close inspector" : "Inspect"}
+            aria-pressed={inspecting}
+            onClick={() => {
+              onToggleInspect()
+            }}
+            className={cn(
+              bottomBarIconButtonClass,
+              inspecting &&
+                "border-(--color-fg)! bg-(--color-fg)! text-(--color-bg)!"
+            )}
+          >
+            <svg
+              aria-hidden="true"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="12" cy="12" r="3" />
+              <line x1="12" y1="2" x2="12" y2="6" />
+              <line x1="12" y1="18" x2="12" y2="22" />
+              <line x1="2" y1="12" x2="6" y2="12" />
+              <line x1="18" y1="12" x2="22" y2="12" />
+            </svg>
+          </Button>
+        </Tooltip>
+
+        <TweaksPanel
+          meta={meta}
+          open={tweaksOpen}
+          onOpenChange={onTweaksOpenChange}
+          hasBottomInstall={hasInstallPackages}
+          inline
+        />
+      </div>
+    </div>
+  )
+}
+
+interface DetailShellProps {
+  meta: ComponentMeta
+  children: ReactNode
+}
+
+function DetailShellInner({ meta, children }: DetailShellProps) {
+  const [pathname] = useLocation()
+  const hasSidebar =
+    pathname.startsWith("/components/") && pathname !== "/components"
+  const [infoOpen, setInfoOpen] = useState(false)
+  const [codeOpen, setCodeOpen] = useState(false)
+  const openedDirectlyToCodeRef = useRef(false)
+  const [inspecting, setInspecting] = useState(false)
+  const [tweaksOpen, setTweaksOpen] = useState(false)
+  const frameRef = useRef<HTMLDivElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+  const screenSize = useScreenSize()
+  const isMobile = screenSize.lessThan("md")
+  const reduceMotion = useReducedMotion() ?? false
+  const { showSidebar, setShowSidebar } = useSidebar()
+
+  const [prevSlug, setPrevSlug] = useState(meta.slug)
+  if (prevSlug !== meta.slug) {
+    setPrevSlug(meta.slug)
+    if (inspecting) setInspecting(false)
+    if (tweaksOpen) setTweaksOpen(false)
+    if (infoOpen) setInfoOpen(false)
+    if (codeOpen) setCodeOpen(false)
+  }
+
+  const hasCode = Boolean(meta.loadFiles)
+
+  const handleToggleOpen = useCallback(() => {
+    setInfoOpen((wasOpen) => {
+      const nextOpen = !wasOpen
+      openedDirectlyToCodeRef.current = false
+      if (!nextOpen) {
+        setCodeOpen(false)
+      }
+      return nextOpen
+    })
+  }, [])
+
+  const handleToggleCode = useCallback(() => {
+    if (!hasCode) return
+    if (!infoOpen) {
+      openedDirectlyToCodeRef.current = true
+      setInfoOpen(true)
+      setCodeOpen(true)
+    } else if (codeOpen) {
+      if (openedDirectlyToCodeRef.current) {
+        openedDirectlyToCodeRef.current = false
+        setCodeOpen(false)
+        setInfoOpen(false)
+      } else {
+        setCodeOpen(false)
+      }
+    } else {
+      openedDirectlyToCodeRef.current = false
+      setCodeOpen(true)
+    }
+  }, [hasCode, infoOpen, codeOpen])
+
+  const handleOpenCodeFromDocs = useCallback(() => {
+    if (!hasCode) return
+    openedDirectlyToCodeRef.current = false
+    setInfoOpen(true)
+    setCodeOpen(true)
+  }, [hasCode])
+
+  const handleCloseCodeDrawer = useCallback(() => {
+    if (openedDirectlyToCodeRef.current) {
+      openedDirectlyToCodeRef.current = false
+      setCodeOpen(false)
+      setInfoOpen(false)
+    } else {
+      setCodeOpen(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null
+      const tag = target?.tagName
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        target?.isContentEditable
+      ) {
+        return
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+
+      if (e.key === "i" || e.key === "I") {
+        e.preventDefault()
+        setInspecting((v) => !v)
+      } else if (e.key === "Escape") {
+        if (e.defaultPrevented) return
+        if (inspecting) {
+          setInspecting(false)
+        } else if (tweaksOpen) {
+          setTweaksOpen(false)
+        } else if (showSidebar) {
+          setShowSidebar(false)
+        } else if (codeOpen) {
+          handleCloseCodeDrawer()
+        } else if (infoOpen) {
+          openedDirectlyToCodeRef.current = false
+          setInfoOpen(false)
+        }
+      } else if (e.key === "f" || e.key === "F") {
+        e.preventDefault()
+        handleToggleOpen()
+      } else if (e.key === "c" || e.key === "C") {
+        e.preventDefault()
+        handleToggleCode()
+      } else if (e.key === "p" || e.key === "P") {
+        e.preventDefault()
+        window.open(`/preview/${meta.slug}`, "_blank", "noopener,noreferrer")
+      } else if (e.key === "m" || e.key === "M") {
+        e.preventDefault()
+        toggleSoundMuted()
+      }
+    }
+    document.addEventListener("keydown", handleKeyDown)
+    return () => document.removeEventListener("keydown", handleKeyDown)
+  }, [
+    inspecting,
+    tweaksOpen,
+    showSidebar,
+    setShowSidebar,
+    codeOpen,
+    infoOpen,
+    meta.slug,
+    handleToggleOpen,
+    handleToggleCode,
+    handleCloseCodeDrawer,
+  ])
+
+  return (
+    <PreviewControlProvider>
+      <div
+        className="h-dvh overflow-hidden p-1.5 font-sans sm:p-2"
+        style={{
+          backgroundColor: "var(--color-panel)",
+          color: "var(--color-fg)",
+        }}
+      >
+        <div className="detail-page relative flex h-full gap-2 bg-transparent font-sans">
+          <Sidebar mobileHidden={isMobile && infoOpen} />
+
+          <DescriptionPanel
+            item={meta}
+            open={infoOpen}
+            codeOpen={codeOpen}
+            onCloseCode={handleCloseCodeDrawer}
+            onOpenCode={handleOpenCodeFromDocs}
+          />
+
+          {isMobile && infoOpen && (
+            <DetailToolbar
+              item={meta}
+              open={infoOpen}
+              codeOpen={codeOpen}
+              onToggleOpen={handleToggleOpen}
+              onToggleCode={handleToggleCode}
+              className="fixed top-5 right-5 z-50"
+            />
+          )}
+
+          <motion.div
+            initial={false}
+            animate={{
+              paddingRight: infoOpen && !isMobile ? "50%" : "0%",
+            }}
+            transition={
+              reduceMotion
+                ? { duration: 0.01 }
+                : { type: "spring", stiffness: 280, damping: 32 }
+            }
+            className="h-full min-w-0 flex-1"
+          >
+            <div
+              ref={frameRef}
+              className="relative z-0 h-full p-2 pt-16 sm:p-4 sm:pt-20"
+            >
+              {!(isMobile && infoOpen) && (
+                <DetailToolbar
+                  item={meta}
+                  open={infoOpen}
+                  codeOpen={codeOpen}
+                  onToggleOpen={handleToggleOpen}
+                  onToggleCode={handleToggleCode}
+                  className="absolute top-3 right-3 z-40 sm:top-4 sm:right-4"
+                />
+              )}
+
+              <div
+                className={cn(
+                  "h-full w-full transition-[padding] duration-300 ease-out motion-reduce:transition-none",
+                  !meta.fullStage &&
+                    hasSidebar &&
+                    !infoOpen &&
+                    !isMobile &&
+                    "md:pr-[clamp(0px,calc(100%-448px),264px)] lg:pr-[clamp(0px,calc(100%-448px),296px)]",
+                  meta.fullStage &&
+                    hasSidebar &&
+                    !infoOpen &&
+                    !isMobile &&
+                    "md:[--stage-center-pr:clamp(0px,calc(100%-448px),264px)] lg:[--stage-center-pr:clamp(0px,calc(100%-448px),296px)]"
+                )}
+              >
+                <div className="relative h-full w-full">
+                  <div ref={contentRef} className="h-full w-full">
+                    <PreviewStage slug={meta.slug}>{children}</PreviewStage>
+                  </div>
+
+                  {!infoOpen && (
+                    <div
+                      className={cn(
+                        "pointer-events-none absolute inset-x-0 bottom-0 z-40 transition-[padding] duration-300 ease-out motion-reduce:transition-none",
+                        meta.fullStage &&
+                          hasSidebar &&
+                          !isMobile &&
+                          "md:pr-[clamp(0px,calc(100%-448px),264px)] lg:pr-[clamp(0px,calc(100%-448px),296px)]"
+                      )}
+                    >
+                      <div className="relative w-full">
+                        <PreviewBottomBar
+                          meta={meta}
+                          inspecting={inspecting}
+                          onToggleInspect={() => setInspecting((v) => !v)}
+                          tweaksOpen={tweaksOpen}
+                          onTweaksOpenChange={setTweaksOpen}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <AnimatePresence>
+                {inspecting && (
+                  <InspectOverlay
+                    key="inspect-overlay"
+                    frameRef={frameRef}
+                    contentRef={contentRef}
+                  />
+                )}
+              </AnimatePresence>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </PreviewControlProvider>
+  )
+}
+
+export function DetailShell({ meta, children }: DetailShellProps) {
+  return (
+    <SidebarProvider>
+      <DetailShellInner meta={meta}>{children}</DetailShellInner>
+    </SidebarProvider>
+  )
+}

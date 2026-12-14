@@ -1,0 +1,486 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/google-sans-code";
+
+@font-face {
+  font-family: 'Uncut Sans';
+  src: url('/fonts/UncutSans-Variable.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #000000;
+  --card: #fafafa;
+  --card-foreground: #000000;
+  --popover: #ffffff;
+  --popover-foreground: #000000;
+  --primary: #000000;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #000000;
+  --muted: #f5f5f5;
+  --muted-foreground: #666666;
+  --accent: #f5f5f5;
+  --accent-foreground: #000000;
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.915 0 0);
+  --input: oklch(0.915 0 0);
+  --ring: oklch(0.65 0 0);
+  --radius: 0.375rem;
+
+  /* Nexvyn UI & Blueprint tokens (red accent) */
+  --color-page: #ffffff;
+  --color-bg: var(--background);
+  --color-fg: var(--foreground);
+  --color-border: var(--border);
+  --color-border-strong: oklch(0.8 0 0);
+  --color-surface: #f5f5f5;
+  --color-surface-2: #ededed;
+  --color-panel: #ffffff;
+  --color-panel-float: #fafafa;
+  --color-showcase-card: #f5f4f3;
+  --color-showcase-card-hover: #fcfcfc;
+  --color-muted: var(--muted-foreground);
+  --color-subtle: oklch(0.62 0 0);
+  --color-accent: #dc2626;
+  --color-inspect: #dc2626;
+  --color-inspect-content: #dc2626;
+  --color-inspect-label: #14532d;
+  --color-error: var(--destructive);
+  --color-success: #16a34a;
+  --motion-dur-instant: 50ms;
+  --motion-dur-fast: 120ms;
+  --motion-dur-base: 200ms;
+  --motion-dur-slow: 320ms;
+  --motion-dur-bounce: 460ms;
+  --motion-dur-showcase: 550ms;
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --motion-ease-bounce: cubic-bezier(0.34, 1.7, 0.5, 1);
+  --expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --expo-in: cubic-bezier(0.7, 0, 0.84, 0);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #000000;
+  --foreground: #ffffff;
+  --card: #0a0a0a;
+  --card-foreground: #ffffff;
+  --popover: #0a0a0a;
+  --popover-foreground: #ffffff;
+  --primary: #ffffff;
+  --primary-foreground: #000000;
+  --secondary: #141414;
+  --secondary-foreground: #ffffff;
+  --muted: #141414;
+  --muted-foreground: #a3a3a3;
+  --accent: #141414;
+  --accent-foreground: #ffffff;
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.556 0 0);
+
+  /* Nexvyn UI & Blueprint tokens (red accent) */
+  --color-page: #000000;
+  --color-bg: var(--background);
+  --color-fg: var(--foreground);
+  --color-border: var(--border);
+  --color-border-strong: oklch(1 0 0 / 24%);
+  --color-surface: #0a0a0a;
+  --color-surface-2: #141414;
+  --color-panel: #000000;
+  --color-panel-float: #0f0f0f;
+  --color-showcase-card: #121212;
+  --color-showcase-card-hover: #161616;
+  --color-muted: var(--muted-foreground);
+  --color-subtle: #737373;
+  --color-accent: #f87171;
+  --color-inspect: #f87171;
+  --color-inspect-content: #f87171;
+  --color-inspect-label: #dcfce7;
+  --color-error: var(--destructive);
+  --color-success: #22c55e;
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: 'Uncut Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Google Sans Code Variable', 'Google Sans Code', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-background text-muted-foreground;
+    margin: 0;
+  }
+
+  #root {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
+::highlight(tweak-command-match) {
+  color: var(--color-fg);
+  background-color: transparent;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.squircle {
+  border-radius: 9999px;
+  corner-shape: squircle;
+}
+
+.squircle-corners {
+  corner-shape: squircle;
+}
+
+.squircle-pill-smooth {
+  corner-shape: superellipse(1.12);
+}
+
+.corner-round {
+  corner-shape: round;
+}
+
+@layer base {
+  :where(.hit-area-44) {
+    position: relative;
+  }
+}
+
+.hit-area-44::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  min-width: 44px;
+  min-height: 44px;
+  width: 100%;
+  height: 100%;
+  transform: translate(-50%, -50%);
+}
+
+/* Tool blueprints (used by /tools) */
+.tweak-blueprint {
+  pointer-events: none;
+}
+
+.tweak-blueprint .bp-draw {
+  animation: tweak-bp-draw 0.55s var(--motion-ease-out) both;
+  animation-delay: var(--beat, 0ms);
+}
+
+@keyframes tweak-bp-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.tweak-blueprint .bp-fade-in {
+  animation: tweak-bp-fade 0.35s ease-out both;
+  animation-delay: var(--beat, 240ms);
+}
+
+@keyframes tweak-bp-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.tweak-blueprint .bp-dim line {
+  stroke-dasharray: 1;
+}
+
+.group:focus-visible .tweak-blueprint .bp-dim line {
+  animation: tweak-bp-dim 140ms var(--motion-ease-out) both;
+}
+
+@keyframes tweak-bp-dim {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Nexvyn-ui component blueprint drafting & hover-to-rendered animations (red accent) */
+.blueprint {
+  pointer-events: none;
+}
+
+.blueprint .ink-draw {
+  animation: bp-ink-draw 0.5s var(--motion-ease-out) both;
+  animation-delay: calc(var(--beat, 0ms) + var(--enter-delay, 0ms));
+}
+
+@keyframes bp-ink-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.blueprint .dash-march {
+  animation:
+    bp-dash-march 0.6s var(--motion-ease-out) both,
+    bp-fade-note 0.3s ease-out both,
+    bp-idle-march 7s linear infinite;
+  animation-delay:
+    calc(var(--beat, 350ms) + var(--enter-delay, 0ms)),
+    calc(var(--beat, 350ms) + var(--enter-delay, 0ms)),
+    calc(1200ms + var(--enter-delay, 0ms));
+}
+
+@keyframes bp-dash-march {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+
+/* -4 is one dash period, keeping the idle loop seamless. */
+@keyframes bp-idle-march {
+  0%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+  8% {
+    stroke-dashoffset: -4;
+  }
+}
+
+.blueprint .note-lift {
+  pointer-events: all;
+  transition: opacity 120ms ease-out;
+}
+
+.group:focus-visible .blueprint .note-lift {
+  opacity: 1;
+}
+
+.blueprint .fade-note {
+  animation: bp-fade-note 0.35s ease-out both;
+  animation-delay: calc(var(--beat, 400ms) + var(--enter-delay, 0ms));
+}
+
+@keyframes bp-fade-note {
+  from {
+    opacity: 0;
+  }
+}
+
+.blueprint .note-stamp {
+  animation: bp-note-stamp 0.25s var(--motion-ease-out) both;
+  animation-delay: calc(var(--beat, 550ms) + var(--enter-delay, 0ms));
+}
+
+@keyframes bp-note-stamp {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+
+.blueprint .handle-pop {
+  animation: bp-handle-pop 0.25s var(--motion-ease-out) both;
+  animation-delay: calc(var(--beat, 600ms) + var(--enter-delay, 0ms));
+}
+
+@keyframes bp-handle-pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes bp-measure-call {
+  0% {
+    fill: var(--color-accent);
+    opacity: 1;
+  }
+  100% {
+    fill: currentColor;
+    opacity: var(--motion-rest-opacity, 0.5);
+  }
+}
+
+.blueprint .note-measure {
+  transition: opacity var(--motion-dur-fast, 120ms) ease-out;
+}
+
+.group:focus-visible .blueprint .note-measure {
+  animation: bp-measure-call 0.22s var(--motion-ease-out) var(--motion-dur-fast, 120ms) both;
+}
+
+/* pathLength=1 lets dasharray and offset span the complete measurement line. */
+.dim-draw line {
+  stroke-dasharray: 1;
+}
+
+.group:focus-visible .dim-draw line {
+  animation: bp-dim-unroll var(--motion-dur-fast, 120ms) var(--motion-ease-out, ease-out) both;
+}
+
+@keyframes bp-dim-unroll {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.dim-draw line:nth-child(3) {
+  animation-delay: 60ms;
+}
+
+@media (hover: hover) {
+  .group:has(.tweak-blueprint),
+  .group:has(.blueprint) {
+    cursor: crosshair;
+  }
+
+  .group:hover .tweak-blueprint .bp-dim line {
+    animation: tweak-bp-dim 140ms var(--motion-ease-out) both;
+  }
+
+  .blueprint .note-lift:hover {
+    opacity: 1;
+  }
+
+  .group:hover .blueprint .note-measure {
+    animation: bp-measure-call 0.22s var(--motion-ease-out) var(--motion-dur-fast, 120ms) both;
+  }
+
+  .group:hover .dim-draw line {
+    animation: bp-dim-unroll var(--motion-dur-fast, 120ms) var(--motion-ease-out, ease-out) both;
+  }
+}
+
+@media (hover: none) {
+  .blueprint .dash-march {
+    animation-name: bp-dash-march, bp-fade-note;
+  }
+}
+
+.components-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .components-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .card-tall {
+    grid-row: span 2;
+    min-height: 480px;
+  }
+}
+
+@media (min-width: 56rem) {
+  .components-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .card-feature {
+    grid-column: span 2;
+    grid-row: span 2;
+    min-height: 480px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .tweak-blueprint .bp-draw,
+  .tweak-blueprint .bp-fade-in,
+  .group:hover .tweak-blueprint .bp-dim line,
+  .group:focus-visible .tweak-blueprint .bp-dim line,
+  .blueprint .ink-draw,
+  .blueprint .dash-march,
+  .blueprint .fade-note,
+  .blueprint .note-stamp,
+  .blueprint .note-lift,
+  .blueprint .handle-pop,
+  .group:hover .blueprint .note-measure,
+  .group:focus-visible .blueprint .note-measure,
+  .group:hover .dim-draw line,
+  .group:focus-visible .dim-draw line {
+    animation: none !important;
+    transition: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}
