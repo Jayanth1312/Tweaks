@@ -141,9 +141,10 @@ function PreviewBottomBar({
 interface DetailShellProps {
   meta: ComponentMeta
   children: ReactNode
+  fullPagePreview?: boolean
 }
 
-function DetailShellInner({ meta, children }: DetailShellProps) {
+function DetailShellInner({ meta, children, fullPagePreview }: DetailShellProps) {
   const [pathname] = useLocation()
   const hasSidebar =
     (pathname.startsWith("/components/") && pathname !== "/components") ||
@@ -282,13 +283,16 @@ function DetailShellInner({ meta, children }: DetailShellProps) {
   return (
     <PreviewControlProvider>
       <div
-        className="h-dvh overflow-hidden p-1.5 font-sans sm:p-2"
-        style={{
-          backgroundColor: "var(--color-panel)",
-          color: "var(--color-fg)",
-        }}
+        data-mobile-preview-surface={fullPagePreview ? "" : undefined}
+        className={cn(
+          "h-dvh overflow-hidden bg-(--color-panel) p-1.5 font-sans text-(--color-fg) sm:p-2",
+          fullPagePreview && "max-md:bg-(--color-surface) max-md:p-0"
+        )}
       >
-        <div className="detail-page relative flex h-full gap-2 bg-transparent font-sans">
+        <div className={cn(
+          "detail-page relative flex h-full gap-2 bg-transparent font-sans",
+          fullPagePreview && "max-md:gap-0"
+        )}>
           <Sidebar mobileHidden={isMobile && infoOpen} />
 
           <DescriptionPanel
@@ -324,7 +328,10 @@ function DetailShellInner({ meta, children }: DetailShellProps) {
           >
             <div
               ref={frameRef}
-              className="relative z-0 h-full p-2 pt-16 sm:p-4 sm:pt-20"
+              className={cn(
+                "relative z-0 h-full p-2 pt-16 sm:p-4 sm:pt-20",
+                fullPagePreview && "max-md:px-0 max-md:pb-0"
+              )}
             >
               {!(isMobile && infoOpen) && (
                 <DetailToolbar
@@ -353,8 +360,25 @@ function DetailShellInner({ meta, children }: DetailShellProps) {
                 )}
               >
                 <div className="relative h-full w-full">
-                  <div ref={contentRef} className="h-full w-full">
-                    <PreviewStage slug={meta.slug}>{children}</PreviewStage>
+                  <div
+                    ref={contentRef}
+                    className={cn(
+                      "h-full w-full",
+                      fullPagePreview && !infoOpen && "pb-[calc(3.25rem+env(safe-area-inset-bottom))]"
+                    )}
+                  >
+                    <PreviewStage slug={meta.slug}>
+                      {fullPagePreview ? (
+                        <div
+                          role="region"
+                          aria-label={`${meta.title} preview`}
+                          tabIndex={0}
+                          className="h-full overflow-y-auto overscroll-y-none bg-(--color-surface) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-accent) md:rounded-2xl md:overscroll-y-contain"
+                        >
+                          {children}
+                        </div>
+                      ) : children}
+                    </PreviewStage>
                   </div>
 
                   {!infoOpen && (
@@ -398,10 +422,10 @@ function DetailShellInner({ meta, children }: DetailShellProps) {
   )
 }
 
-export function DetailShell({ meta, children }: DetailShellProps) {
+export function DetailShell(props: DetailShellProps) {
   return (
     <SidebarProvider>
-      <DetailShellInner meta={meta}>{children}</DetailShellInner>
+      <DetailShellInner {...props} />
     </SidebarProvider>
   )
 }

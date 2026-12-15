@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from "react"
 import {
   Check,
   CheckCircle2,
+  ChevronDown,
   CreditCard as CreditCardIcon,
   ShieldCheck,
   Tag,
@@ -20,6 +21,7 @@ type PaymentMethodTab = "card" | "paypal" | "apple"
 
 const BACKDROP_SRC = "/images/auth-bg.jpg"
 const BACKDROP_FALLBACK = "https://tweaks.w1ne.workers.dev/images/auth-bg.jpg"
+const WIDE_LAYOUT_REM = 56 // Tailwind's @4xl container breakpoint.
 const FAVICON_SRC = "/favicon.svg"
 const FAVICON_FALLBACK = "https://tweaks.w1ne.workers.dev/favicon.svg"
 const PROMO_CODE = "TWEAK20"
@@ -76,6 +78,8 @@ function AppleMark() {
 }
 
 export function BillingPage({ embedded = false }: { embedded?: boolean }) {
+  const pageRef = useRef<HTMLDivElement>(null)
+  const [showBackdrop, setShowBackdrop] = useState(false)
   const [method, setMethod] = useState<PaymentMethodTab>("card")
   const [annual, setAnnual] = useState(true)
   const [promoInput, setPromoInput] = useState("")
@@ -90,6 +94,22 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
   const [appleDevice, setAppleDevice] = useState("macbook")
   const cardPanelRef = useRef<HTMLDivElement | null>(null)
   const [cardPanelHeight, setCardPanelHeight] = useState<number | null>(null)
+
+  useLayoutEffect(() => {
+    const page = pageRef.current
+    if (!page) return
+
+    const update = (width: number) => {
+      const rootFontSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
+      setShowBackdrop(width >= WIDE_LAYOUT_REM * rootFontSize)
+    }
+    update(page.clientWidth)
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) update(entry.contentRect.width)
+    })
+    observer.observe(page)
+    return () => observer.disconnect()
+  }, [])
 
   useLayoutEffect(() => {
     const el = cardPanelRef.current
@@ -139,34 +159,187 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
     )
   }
 
-  const heightClass = embedded ? "h-full min-h-full" : "min-h-dvh"
+  const billingCycle = (
+    <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-xl border border-(--color-border) bg-(--color-bg)/40 px-3 py-2 @lg/billing:px-4 @lg/billing:py-3">
+      <div className="flex items-center gap-2.5">
+        <Switch
+          size="xs"
+          checked={annual}
+          onCheckedChange={setAnnual}
+          label="Annual billing"
+          aria-label="Toggle annual billing"
+        />
+        <Badge
+          variant="success"
+          size="sm"
+          className="h-[18px] px-1.5 text-[10px] leading-none"
+        >
+          Save 20%
+        </Badge>
+      </div>
+      <span className="font-mono text-xs tabular-nums text-(--color-muted)">
+        {annual
+          ? `You save ${formatCurrency(annualSavings)}`
+          : `Save ${formatCurrency(annualSavings)}/yr`}
+      </span>
+    </div>
+  )
+
+  const planPerks = (
+    <div className="space-y-1.5 @4xl/billing:space-y-4">
+      <p className="text-sm font-medium text-(--color-fg)">
+        Included in Pro
+      </p>
+      <ul className="space-y-1 @4xl/billing:space-y-3">
+        {PLAN_PERKS.map((perk) => (
+          <li
+            key={perk}
+            className="flex items-center gap-2.5 text-[13px] text-(--color-muted)"
+          >
+            <Check className="size-4 shrink-0 text-(--color-success)" />
+            <span>{perk}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+
+  const discountField = (
+    <Input
+      label="Discount code"
+      labelClassName="text-sm"
+      value={promoInput}
+      onChange={(e) => setPromoInput(e.target.value)}
+      placeholder="Promo code (try TWEAK20)"
+      leadingIcon={<Tag className="size-3.5" />}
+      trailingElement={
+        promoApplied ? (
+          <CheckCircle2
+            aria-label="Valid discount code"
+            className="size-4 text-(--color-success)"
+          />
+        ) : undefined
+      }
+      className={INPUT_CLASS}
+    />
+  )
+
+  const priceBreakdown = (
+    <div className="flex flex-col gap-1.5 @4xl/billing:min-h-[104px] @4xl/billing:gap-3">
+      <div className="flex items-center justify-between">
+        <span className="text-(--color-muted)">
+          Subtotal ({annual ? "12 months" : "1 month"})
+        </span>
+        <span className="font-mono tabular-nums text-(--color-fg)">
+          {formatCurrency(subtotal)}
+        </span>
+      </div>
+
+      {annualDiscount > 0 && (
+        <div className="flex items-center justify-between text-(--color-success)">
+          <span className="inline-flex items-center gap-1.5">
+            Annual discount
+            <Badge
+              variant="success"
+              size="sm"
+              className="h-[18px] px-1.5 text-[10px] leading-none"
+            >
+              20%
+            </Badge>
+          </span>
+          <span className="font-mono tabular-nums">
+            -{formatCurrency(annualDiscount)}
+          </span>
+        </div>
+      )}
+
+      {promoApplied && (
+        <div className="flex items-center justify-between text-(--color-success)">
+          <span className="inline-flex items-center gap-1.5">
+            Promo
+            <Badge
+              variant="success"
+              size="sm"
+              className="h-[18px] px-1.5 text-[10px] leading-none"
+            >
+              TWEAK20
+            </Badge>
+          </span>
+          <span className="font-mono tabular-nums">
+            -{formatCurrency(promoDiscount)}
+          </span>
+        </div>
+      )}
+
+      <div className="flex items-center justify-between">
+        <span className="text-(--color-muted)">Estimated tax</span>
+        <span className="font-mono tabular-nums text-(--color-fg)">
+          $0.00
+        </span>
+      </div>
+    </div>
+  )
+
+  const contactFields = (
+    <>
+      <EmailInput
+        label="Contact email"
+        labelClassName="text-sm"
+        value={billingEmail}
+        onChange={(e) => setBillingEmail(e.target.value)}
+        placeholder="john.doe@acme.app"
+        className={INPUT_CLASS}
+      />
+
+      <Input
+        label="Name on card"
+        labelClassName="text-sm"
+        error={nameError}
+        value={holderName}
+        onChange={(e) => setHolderName(e.target.value)}
+        onBlur={() => setNameTouched(true)}
+        placeholder="John Doe"
+        autoComplete="cc-name"
+        className={INPUT_CLASS}
+      />
+    </>
+  )
+
+  const heightClass = embedded
+    ? "min-h-full"
+    : "min-h-[calc(100dvh-var(--preview-controls-inset,0px))]"
 
   return (
     <div
-      className={`relative flex w-full items-start justify-center overflow-hidden bg-(--color-bg) px-4 py-6 text-(--color-fg) font-sans sm:px-6 lg:items-center lg:px-10 ${heightClass}`}
+      ref={pageRef}
+      className={`@container/billing relative flex w-full flex-col items-center justify-center overflow-hidden bg-(--color-surface) font-sans text-(--color-fg) ${heightClass}`}
     >
       {!embedded && <Toaster position="bottom-right" closeButton />}
 
-      <img
-        src={BACKDROP_SRC}
-        onError={(e) => {
-          if (e.currentTarget.src !== BACKDROP_FALLBACK) {
-            e.currentTarget.src = BACKDROP_FALLBACK
-          }
-        }}
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 backdrop-blur-[2px]"
-      />
+      {showBackdrop && (
+        <>
+          <img
+            src={BACKDROP_SRC}
+            onError={(e) => {
+              if (e.currentTarget.src !== BACKDROP_FALLBACK) {
+                e.currentTarget.src = BACKDROP_FALLBACK
+              }
+            }}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 backdrop-blur-[2px]"
+          />
+        </>
+      )}
 
-      <div className="relative z-10 grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-3xl border border-(--color-border) bg-(--color-surface) shadow-2xl lg:grid-cols-[0.92fr_1.08fr]">
+      <div className="relative z-10 grid w-full flex-1 grid-cols-1 grid-rows-[auto_1fr] bg-(--color-surface) @4xl/billing:my-6 @4xl/billing:w-[calc(100%-4rem)] @4xl/billing:max-w-5xl @4xl/billing:flex-none @4xl/billing:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] @4xl/billing:grid-rows-1 @4xl/billing:overflow-hidden @4xl/billing:rounded-3xl @4xl/billing:border @4xl/billing:border-(--color-border) @4xl/billing:shadow-2xl">
         {/* Left column: Summary, Plan & Bill Breakdown */}
-        <div className="flex flex-col gap-8 border-b border-(--color-border) bg-(--color-surface-2)/70 p-6 sm:p-8 lg:border-r lg:border-b-0">
-          <div className="flex flex-col gap-8">
+        <div className="flex min-w-0 flex-col gap-4 border-b border-(--color-border) bg-(--color-surface-2)/70 px-4 py-3 @lg/billing:px-6 @4xl/billing:gap-8 @4xl/billing:border-r @4xl/billing:border-b-0 @4xl/billing:p-8">
+          <div className="flex flex-col gap-3 @4xl/billing:gap-8">
             <div className="flex items-center justify-between gap-3">
               <div className="inline-flex items-center gap-2">
                 <img
@@ -188,27 +361,33 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
               </span>
             </div>
 
-            <div className="flex items-start justify-between gap-4">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between gap-3 @4xl/billing:items-start">
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="text-base font-semibold leading-tight text-(--color-fg)">
                     Pro Plan
                   </span>
                   <Badge
                     variant="accent"
                     size="sm"
-                    className="h-[18px] px-1.5 text-[10px] leading-none"
+                    className="hidden h-[18px] px-1.5 text-[10px] leading-none @4xl/billing:inline-flex"
                   >
                     Popular
                   </Badge>
                 </div>
                 <p className="text-xs leading-tight text-(--color-muted)">
-                  {annual ? "Billed annually" : "Billed monthly"}, unlimited
-                  projects
+                  {annual ? "Billed annually" : "Billed monthly"}
+                  <span className="hidden @4xl/billing:inline">, unlimited projects</span>
                 </p>
               </div>
-              <div className="flex shrink-0 items-baseline justify-end gap-0.5 text-right">
-                <span className="font-mono text-2xl font-semibold leading-none tabular-nums text-(--color-fg)">
+              <div className="flex shrink-0 flex-col items-end gap-1 @4xl/billing:hidden">
+                <span className="text-xs leading-tight text-(--color-muted)">Due today</span>
+                <span className="font-mono text-xl font-semibold leading-none tabular-nums">
+                  {formatCurrency(totalDue)}
+                </span>
+              </div>
+              <div className="hidden shrink-0 items-baseline justify-end gap-0.5 text-right @4xl/billing:flex">
+                <span className="font-mono text-xl font-semibold leading-none @lg/billing:text-2xl tabular-nums text-(--color-fg)">
                   {annual ? "$19.20" : "$24.00"}
                 </span>
                 <span className="text-xs font-medium text-(--color-muted)">
@@ -217,145 +396,64 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
               </div>
             </div>
 
-            <div className="flex items-center justify-between rounded-xl border border-(--color-border) bg-(--color-bg)/40 px-4 py-3">
-              <div className="flex items-center gap-2.5">
-                <Switch
-                  size="xs"
-                  checked={annual}
-                  onCheckedChange={setAnnual}
-                  label="Annual billing"
-                  aria-label="Toggle annual billing"
-                />
-                <Badge
-                  variant="success"
-                  size="sm"
-                  className="h-[18px] px-1.5 text-[10px] leading-none"
-                >
-                  Save 20%
-                </Badge>
-              </div>
-              <span className="font-mono text-xs tabular-nums text-(--color-muted)">
-                {annual
-                  ? `You save ${formatCurrency(annualSavings)}`
-                  : `Save ${formatCurrency(annualSavings)}/yr`}
-              </span>
-            </div>
-
-            <div className="space-y-4">
-              <p className="text-sm font-medium text-(--color-fg)">
-                Included in Pro
-              </p>
-              <ul className="space-y-3">
-                {PLAN_PERKS.map((perk) => (
-                  <li
-                    key={perk}
-                    className="flex items-center gap-2.5 text-[13px] text-(--color-muted)"
-                  >
-                    <Check className="size-4 shrink-0 text-(--color-success)" />
-                    <span>{perk}</span>
-                  </li>
-                ))}
-              </ul>
+            <div className="hidden @4xl/billing:grid @4xl/billing:gap-8">
+              {billingCycle}
+              {planPerks}
             </div>
           </div>
 
-          <div className="mt-auto flex flex-col gap-5 pt-2">
-            <Input
-              label="Discount code"
-              labelClassName="text-sm"
-              value={promoInput}
-              onChange={(e) => setPromoInput(e.target.value)}
-              placeholder="Promo code (try TWEAK20)"
-              leadingIcon={<Tag className="size-3.5" />}
-              trailingElement={
-                promoApplied ? (
-                  <CheckCircle2
-                    aria-label="Valid discount code"
-                    className="size-4 text-(--color-success)"
-                  />
-                ) : undefined
-              }
-              className={INPUT_CLASS}
-            />
+          <div className="mt-auto hidden flex-col gap-5 pt-2 @4xl/billing:flex">
+            {discountField}
 
             <div className="flex flex-col gap-2.5 text-xs">
-            <div className="flex min-h-[104px] flex-col gap-3">
-              <div className="flex items-center justify-between">
-                <span className="text-(--color-muted)">
-                  Subtotal ({annual ? "12 months" : "1 month"})
-                </span>
-                <span className="font-mono tabular-nums text-(--color-fg)">
-                  {formatCurrency(subtotal)}
-                </span>
-              </div>
+              {priceBreakdown}
 
-              {annualDiscount > 0 && (
-              <div className="flex items-center justify-between text-(--color-success)">
-                <span className="inline-flex items-center gap-1.5">
-                  Annual discount
-                  <Badge
-                    variant="success"
-                    size="sm"
-                    className="h-[18px] px-1.5 text-[10px] leading-none"
-                  >
-                    20%
-                  </Badge>
-                </span>
-                <span className="font-mono tabular-nums">
-                  -{formatCurrency(annualDiscount)}
-                </span>
-              </div>
-              )}
-
-              {promoApplied && (
-                <div className="flex items-center justify-between text-(--color-success)">
-                  <span className="inline-flex items-center gap-1.5">
-                    Promo
-                    <Badge
-                      variant="success"
-                      size="sm"
-                      className="h-[18px] px-1.5 text-[10px] leading-none"
-                    >
-                      TWEAK20
-                    </Badge>
-                  </span>
-                  <span className="font-mono tabular-nums">
-                    -{formatCurrency(promoDiscount)}
-                  </span>
-                </div>
-              )}
-
-              <div className="flex items-center justify-between">
-                <span className="text-(--color-muted)">Estimated tax</span>
-                <span className="font-mono tabular-nums text-(--color-fg)">
-                  $0.00
+              <div className="flex items-center justify-between border-t border-(--color-border) pt-3 text-base font-semibold">
+                <span>Due today</span>
+                <span className="font-mono text-xl tabular-nums @lg/billing:text-2xl">
+                  {formatCurrency(totalDue)}
                 </span>
               </div>
             </div>
-
-            <div className="flex items-center justify-between border-t border-(--color-border) pt-3 text-base font-semibold">
-              <span>Due today</span>
-              <span className="font-mono text-2xl tabular-nums">
-                {formatCurrency(totalDue)}
-              </span>
-            </div>
-          </div>
           </div>
         </div>
 
         {/* Right column: Payment Details */}
-        <div className="flex flex-col justify-start gap-6 p-6 sm:p-8">
+        <div className="flex min-w-0 flex-col gap-3 p-4 @lg/billing:p-6 @4xl/billing:gap-6 @4xl/billing:p-8">
           <div className="space-y-1">
             <h2 className="text-base font-semibold leading-tight text-(--color-fg)">
               Payment details
             </h2>
-            <p className="text-xs leading-tight text-(--color-muted)">
+            <p className="hidden text-xs leading-tight text-(--color-muted) @4xl/billing:block">
               Complete your purchase by providing your payment information.
             </p>
           </div>
 
+          <details className="group rounded-xl border border-(--color-border) @4xl/billing:hidden">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-3 text-sm font-medium text-(--color-fg) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-accent) [&::-webkit-details-marker]:hidden">
+              <span>Billing &amp; discounts</span>
+              <span className="flex items-center gap-2">
+                {promoApplied && (
+                  <span className="text-xs text-(--color-success)">Code applied</span>
+                )}
+                <ChevronDown
+                  aria-hidden="true"
+                  className="size-4 shrink-0 text-(--color-muted) group-open:rotate-180"
+                />
+              </span>
+            </summary>
+            <div className="flex flex-col gap-4 border-t border-(--color-border) p-3">
+              {billingCycle}
+              {discountField}
+              <div className="border-b border-(--color-border) pb-4 text-xs">
+                {priceBreakdown}
+              </div>
+              {planPerks}
+            </div>
+          </details>
+
           <div className="flex flex-1 flex-col gap-3">
-            <span className="block text-sm font-medium text-(--color-fg)">
+            <span className="hidden text-sm font-medium text-(--color-fg) @4xl/billing:block">
               Payment method
             </span>
 
@@ -364,26 +462,26 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
               onValueChange={(v) => setMethod(v as PaymentMethodTab)}
               variant="segmented"
               size="sm"
-              className="flex-1 gap-6"
+              className="flex-1 gap-4 @4xl/billing:gap-6"
               style={
                 cardPanelHeight
                   ? ({ "--card-tab-h": `${cardPanelHeight}px` } as CSSProperties)
                   : undefined
               }
             >
-              <TabsList className="grid h-10 w-full grid-cols-3">
-                <TabsTrigger value="card" className="text-xs">
-                  <CreditCardIcon className="size-3.5 shrink-0 -translate-y-[0.5px]" />
+              <TabsList aria-label="Payment method" className="grid h-12 w-full grid-cols-3 @lg/billing:h-10">
+                <TabsTrigger value="card" className="min-w-0 px-1 text-xs @lg/billing:px-3">
+                  <CreditCardIcon className="hidden size-3.5 shrink-0 -translate-y-[0.5px] @xs/billing:block" />
                   <span>Credit card</span>
                 </TabsTrigger>
-                <TabsTrigger value="paypal" className="text-xs">
-                  <span className="inline-flex -translate-y-[0.5px] items-center">
+                <TabsTrigger value="paypal" className="min-w-0 px-1 text-xs @lg/billing:px-3">
+                  <span className="hidden -translate-y-[0.5px] items-center @xs/billing:inline-flex">
                     <PayPalMark />
                   </span>
                   <span>PayPal</span>
                 </TabsTrigger>
-                <TabsTrigger value="apple" className="text-xs">
-                  <span className="inline-flex -translate-y-[1px] items-center">
+                <TabsTrigger value="apple" className="min-w-0 px-1 text-xs @lg/billing:px-3">
+                  <span className="hidden -translate-y-[1px] items-center @xs/billing:inline-flex">
                     <AppleMark />
                   </span>
                   <span>Apple Pay</span>
@@ -391,27 +489,10 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
               </TabsList>
 
               <TabsContent value="card" className="mt-0">
-                <div ref={cardPanelRef} className="flex flex-col gap-5">
-                  <EmailInput
-                    label="Contact email"
-                    labelClassName="text-sm"
-                    value={billingEmail}
-                    onChange={(e) => setBillingEmail(e.target.value)}
-                    placeholder="john.doe@acme.app"
-                    className={INPUT_CLASS}
-                  />
-
-                  <Input
-                    label="Name on card"
-                    labelClassName="text-sm"
-                    error={nameError}
-                    value={holderName}
-                    onChange={(e) => setHolderName(e.target.value)}
-                    onBlur={() => setNameTouched(true)}
-                    placeholder="John Doe"
-                    autoComplete="cc-name"
-                    className={INPUT_CLASS}
-                  />
+                <div ref={cardPanelRef} className="flex flex-col gap-4 @4xl/billing:gap-5">
+                  <div className="hidden flex-col gap-5 @4xl/billing:flex">
+                    {contactFields}
+                  </div>
 
                   <CardField
                     amount={totalDue}
@@ -420,7 +501,11 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
                     onPay={handleCardPay}
                     className="max-w-none border-0 bg-transparent p-0 shadow-none sm:p-0 dark:shadow-none [&_button[type=submit]]:h-12 [&_button[type=submit]]:w-full [&_button[type=submit]]:rounded-[14px] [&_button[type=submit]]:bg-(--color-fg) [&_button[type=submit]]:text-(--color-bg) [&_button[type=submit]:disabled]:opacity-70"
                     beforeSubmit={
-                      <div className="flex flex-col gap-5 pb-2.5">
+                      <div className="flex flex-col gap-4 pb-2.5 @4xl/billing:gap-5">
+                        <div className="flex flex-col gap-4 @4xl/billing:hidden">
+                          {contactFields}
+                        </div>
+
                         <Input
                           label="Billing address"
                           labelClassName="text-sm"
@@ -446,7 +531,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
 
               <TabsContent
                 value="paypal"
-                className="mt-0 lg:min-h-(--card-tab-h)"
+                className="mt-0 @4xl/billing:min-h-(--card-tab-h)"
               >
                 <div className="flex flex-col gap-4">
                   <RadioGroup
@@ -505,7 +590,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
 
               <TabsContent
                 value="apple"
-                className="mt-0 lg:min-h-(--card-tab-h)"
+                className="mt-0 @4xl/billing:min-h-(--card-tab-h)"
               >
                 <div className="flex flex-col gap-4">
                   <RadioGroup

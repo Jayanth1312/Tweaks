@@ -1,3 +1,14 @@
+@media (width < 48rem) {
+  html:has([data-mobile-preview-surface]) {
+    background-color: var(--color-surface);
+    overscroll-behavior-y: none;
+  }
+
+  html:has([data-mobile-preview-surface]) body {
+    background-color: inherit;
+  }
+}
+
 .detail-page {
   --detail-code-bg: var(--color-surface);
   --detail-code-fg: var(--color-fg);

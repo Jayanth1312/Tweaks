@@ -941,8 +941,6 @@ export function CardField({
         </AnimatePresence>
       </motion.div>
 
-      {beforeSubmit && <div className="mt-4">{beforeSubmit}</div>}
-
       <Hint
         error={error}
         id={hintId}
@@ -950,6 +948,8 @@ export function CardField({
         reduceMotion={reduceMotion}
         spec={spec}
       />
+
+      {beforeSubmit && <div className="mt-4">{beforeSubmit}</div>}
 
       <span aria-live="polite" className="sr-only">
         {status === "paying"

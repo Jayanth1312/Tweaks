@@ -277,7 +277,7 @@ function AuthFormFields({ mode }: { mode: AuthMode }) {
         <div className="grow border-t border-(--color-border)" />
       </div>
 
-      <div className="flex flex-col gap-2.5 md:grid md:grid-cols-2">
+      <div className="flex flex-col gap-2.5 @3xl/auth:grid @3xl/auth:grid-cols-2">
         <Button type="button" variant="outline" className="w-full gap-2">
           <GitHubIcon />
           <span>GitHub</span>
@@ -318,7 +318,7 @@ export function AuthPage({
 
   return (
     <div
-      className={`relative w-full overflow-x-hidden bg-black text-(--color-fg) ${heightClass}`}
+      className={`@container/auth relative w-full overflow-x-hidden bg-black text-(--color-fg) ${heightClass}`}
     >
       {/* Full-page stretched scenic background */}
       <img
@@ -333,7 +333,7 @@ export function AuthPage({
       />
 
       {/* Mobile Header + Bottom Sheet */}
-      <div className={`relative z-10 flex flex-col md:hidden ${heightClass}`}>
+      <div className={`relative z-10 flex flex-col @3xl/auth:hidden ${heightClass}`}>
         <div className="relative flex h-52 shrink-0 flex-col justify-between px-6 pt-6 pb-12 text-white">
           <div
             aria-hidden="true"
@@ -380,11 +380,11 @@ export function AuthPage({
 
       {/* Desktop Centered Card over Full-Page Background */}
       <div
-        className={`relative z-10 hidden w-full items-center justify-center p-6 md:flex lg:p-10 ${heightClass}`}
+        className={`relative z-10 hidden w-full items-center justify-center p-6 @3xl/auth:flex @5xl/auth:p-10 ${heightClass}`}
       >
         <div className="grid w-full max-w-[940px] grid-cols-2 overflow-hidden rounded-xl shadow-2xl ring-1 ring-(--color-border)/50">
           {/* Left Panel: Theme-Aware Form */}
-          <div className="flex flex-col justify-between bg-(--color-bg) px-7 py-6 text-(--color-fg) lg:px-10 lg:py-8">
+          <div className="flex flex-col justify-between bg-(--color-bg) px-7 py-6 text-(--color-fg) @5xl/auth:px-10 @5xl/auth:py-8">
             <div>
               <BrandMark />
             </div>
@@ -417,7 +417,7 @@ export function AuthPage({
           </div>
 
           {/* Right Panel: Transparent Window Showing Full-Page Background */}
-          <div className="relative flex min-h-[630px] flex-col justify-end overflow-hidden border-y-[10px] border-r-[10px] border-(--color-bg) bg-transparent p-7 lg:p-9">
+          <div className="relative flex min-h-[630px] flex-col justify-end overflow-hidden border-y-[10px] border-r-[10px] border-(--color-bg) bg-transparent p-7 @5xl/auth:p-9">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-linear-to-t from-black/65 via-black/25 to-transparent"
