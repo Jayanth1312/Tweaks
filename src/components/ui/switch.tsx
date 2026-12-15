@@ -2,15 +2,18 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { playClickSound } from "@/lib/sound"
 
-type SwitchSize = "sm" | "md" | "lg"
+type SwitchSize = "xs" | "sm" | "md" | "lg"
 
 const SIZES: Record<SwitchSize, { w: number; h: number }> = {
+  xs: { w: 34, h: 20 },
   sm: { w: 38, h: 22 },
   md: { w: 48, h: 28 },
   lg: { w: 58, h: 34 },
 }
 
 const PAD = 3
+const RING = 1.5
+const TRACK_RING = 1
 // Overshoot spring curve — snappy launch, lively overshoot, clean settle
 const SPRING = "var(--motion-ease-bounce, cubic-bezier(0.34, 1.7, 0.5, 1))"
 const DUR = "var(--motion-dur-bounce, 460ms)"
@@ -77,12 +80,11 @@ export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
     }, [])
 
     const { w, h } = SIZES[size]
-    const d = h - PAD * 2 // thumb diameter (outer circle)
-    const dot = Math.round(d * 0.4) // inner detent dot
-    const stretch = Math.round(d * 0.32)
-    const grow = pressed && !disabled ? stretch : 0
-    const travel = w - PAD * 2 - d
-    const offset = on ? travel - grow : 0
+    const diameter = h - PAD * 2
+    const stretch = pressed && !disabled ? Math.round(diameter * 0.32) : 0
+    const thumbWidth = diameter + stretch
+    const thumbX = on !== isRtl ? w - PAD - thumbWidth : PAD
+    const dotRadius = Math.round(diameter * 0.4) / 2
 
     const toggle = (event: React.MouseEvent<HTMLButtonElement>) => {
       if (disabled) return
@@ -124,8 +126,8 @@ export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
           onBlur?.(e)
         }}
         className={cn(
-          "hit-area-44 relative inline-flex shrink-0 cursor-pointer items-center rounded-full outline-none touch-manipulation",
-          "transition-[background-color,box-shadow,opacity] duration-300",
+          "hit-area-44 relative inline-flex shrink-0 cursor-pointer items-center rounded-full border-0 bg-transparent p-0 outline-none touch-manipulation",
+          "transition-opacity duration-300",
           "focus-visible:ring-2 focus-visible:ring-(--color-accent) focus-visible:ring-offset-2 focus-visible:ring-offset-(--color-bg)",
           "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45",
           "motion-reduce:!transition-none",
@@ -134,46 +136,60 @@ export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
         style={{
           width: w,
           height: h,
-          background: on
-            ? "color-mix(in srgb, var(--color-fg) 16%, transparent)"
-            : "transparent",
-          boxShadow: `inset 0 0 0 1.5px ${
-            on
-              ? "color-mix(in srgb, var(--color-fg) 30%, transparent)"
-              : "var(--color-border-strong)"
-          }`,
           WebkitTapHighlightColor: "transparent",
           ...style,
         }}
         {...props}
       >
-        {/* Thumb: hollow ring when off, solid circle when on */}
-        <span
+        {/* Draw the track and thumb on the same pixel grid at every zoom level. */}
+        <svg
           aria-hidden="true"
-          className="pointer-events-none absolute flex items-center justify-center rounded-full motion-reduce:!transition-none"
-          style={{
-            top: PAD,
-            insetInlineStart: PAD,
-            height: d,
-            width: d + grow,
-            transform: `translateX(${isRtl ? -offset : offset}px)`,
-            background: on ? "var(--color-fg)" : "transparent",
-            boxShadow: on ? "none" : "inset 0 0 0 1.5px var(--color-muted)",
-            transition: `transform ${DUR} ${SPRING}, width ${DUR} ${SPRING}, background-color 220ms ease, box-shadow 220ms ease`,
-          }}
+          className="pointer-events-none h-full w-full"
+          viewBox={`0 0 ${w} ${h}`}
         >
-          {/* Inner detent dot: pops in on check, squishes on press */}
-          <span
-            className="rounded-full motion-reduce:!transition-none"
+          <rect
+            width={w}
+            height={h}
+            rx={h / 2}
+            className="transition-[fill] duration-300 motion-reduce:transition-none"
+            fill={on ? "color-mix(in srgb, var(--color-fg) 16%, transparent)" : "transparent"}
+          />
+          <rect
+            x={TRACK_RING / 2}
+            y={TRACK_RING / 2}
+            width={w - TRACK_RING}
+            height={h - TRACK_RING}
+            rx={(h - TRACK_RING) / 2}
+            fill="none"
+            strokeWidth={TRACK_RING}
+            className="transition-[stroke] duration-300 motion-reduce:transition-none"
+            stroke={on ? "transparent" : "var(--color-border-strong)"}
+          />
+          <rect
+            x={thumbX + RING / 2}
+            y={PAD + RING / 2}
+            width={thumbWidth - RING}
+            height={diameter - RING}
+            rx={(diameter - RING) / 2}
+            strokeWidth={RING}
+            fill={on ? "var(--color-fg)" : "transparent"}
+            stroke={on ? "var(--color-fg)" : "var(--color-muted)"}
+            className="motion-reduce:!transition-none"
             style={{
-              width: dot,
-              height: dot,
-              background: "var(--color-bg)",
-              transform: `scale(${on ? (pressed ? 0.75 : 1) : 0})`,
-              transition: `transform ${DUR} ${SPRING}`,
+              transition: `x ${DUR} ${SPRING}, width ${DUR} ${SPRING}, fill 220ms ease, stroke 220ms ease`,
             }}
           />
-        </span>
+          <circle
+            cx={thumbX + thumbWidth / 2}
+            cy={h / 2}
+            r={dotRadius * (on ? (pressed ? 0.75 : 1) : 0)}
+            fill="var(--color-bg)"
+            className="motion-reduce:!transition-none"
+            style={{
+              transition: `cx ${DUR} ${SPRING}, r ${DUR} ${SPRING}`,
+            }}
+          />
+        </svg>
       </button>
     )
 

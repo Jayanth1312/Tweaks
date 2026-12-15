@@ -80,6 +80,14 @@ export interface CardFieldProps {
   currency?: string
   /** Async or sync payment handler. Rejecting keeps the card values intact. */
   onPay?: (card: CardDetails) => Promise<void> | void
+  /** Called whenever the card number, detected brand, or expiry changes. */
+  onCardChange?: (card: {
+    brand: CardBrand
+    number: string
+    expiry: string
+  }) => void
+  /** Optional content rendered between the card input and the pay CTA. */
+  beforeSubmit?: React.ReactNode
   /** Shows a "Use test card" button that auto-types a valid test card. */
   testMode?: boolean
   /** Enables subtle tactile Web Audio feedback. */
@@ -470,8 +478,8 @@ function Hint({
   let key = "secure"
   let body: ReactNode = (
     <>
-      <Lock aria-hidden="true" className="size-3 shrink-0" />
-      <span className="leading-none">Encrypted end to end</span>
+      <Lock aria-hidden="true" className="size-3 shrink-0 -translate-y-[0.5px]" />
+      <span>Encrypted end to end</span>
     </>
   )
   if (error) {
@@ -507,6 +515,8 @@ export function CardField({
   amount = 48,
   currency = "$",
   onPay,
+  onCardChange,
+  beforeSubmit,
   testMode = true,
   sound = true,
   className,
@@ -528,6 +538,10 @@ export function CardField({
   const groupRefs = useRef<(HTMLSpanElement | null)[]>([])
   const caretRef = useRef<number | null>(null)
   const fillTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const onCardChangeRef = useRef(onCardChange)
+  useEffect(() => {
+    onCardChangeRef.current = onCardChange
+  }, [onCardChange])
   const resetTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const [shift, setShift] = useState(0)
   const id = useId()
@@ -539,6 +553,16 @@ export function CardField({
   const numberDone = number.length === full && luhn(number)
   const collapsed = numberDone && !editingNumber
   const groups = groupsOf(number, spec)
+
+  useEffect(() => {
+    const formattedExpiry =
+      expiry.length > 2 ? `${expiry.slice(0, 2)}/${expiry.slice(2)}` : expiry
+    onCardChangeRef.current?.({
+      brand: spec.brand,
+      number: groups.join(" "),
+      expiry: formattedExpiry,
+    })
+  }, [number, expiry, spec.brand, groups])
   const expiryError = expiryProblem(expiry)
   const expiryDone = expiry.length === 4 && !expiryError
   const cvcDone = cvc.length === spec.cvc
@@ -916,6 +940,8 @@ export function CardField({
           )}
         </AnimatePresence>
       </motion.div>
+
+      {beforeSubmit && <div className="mt-4">{beforeSubmit}</div>}
 
       <Hint
         error={error}

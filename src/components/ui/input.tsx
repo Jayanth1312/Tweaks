@@ -51,6 +51,7 @@ export interface InputProps
   clearable?: boolean
   onClear?: () => void
   containerClassName?: string
+  labelClassName?: string
   inputClassName?: string
   inputOverlay?: React.ReactNode
 }
@@ -60,6 +61,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     {
       className,
       containerClassName,
+      labelClassName,
       inputClassName,
       inputOverlay,
       size,
@@ -132,13 +134,27 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 
     return (
       <div className={cn("flex w-full flex-col gap-1.5", containerClassName)}>
-        {label && (
-          <label
-            htmlFor={inputId}
-            className="text-xs font-medium text-(--color-fg) select-none"
-          >
-            {label}
-          </label>
+        {(label || error) && (
+          <div className="flex min-h-[1.25rem] items-center justify-between gap-2">
+            {label && (
+              <label
+                htmlFor={inputId}
+                className={cn(
+                  "text-xs font-medium text-(--color-fg) select-none",
+                  labelClassName,
+                  error && "sr-only"
+                )}
+              >
+                {label}
+              </label>
+            )}
+            {error && (
+              <p id={messageId} role="alert" className="flex min-w-0 items-center gap-1.5 text-xs text-(--color-error)">
+                <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
+                <span>{error}</span>
+              </p>
+            )}
+          </div>
         )}
 
         <div
@@ -266,25 +282,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         </div>
 
         <AnimatePresence initial={false} mode="wait">
-          {error ? (
-            <motion.p
-              key="error"
-              id={messageId}
-              role="alert"
-              initial={
-                prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -4 }
-              }
-              animate={{ opacity: 1, y: 0 }}
-              exit={
-                prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -3 }
-              }
-              transition={springs.overshoot}
-              className="flex items-center gap-1.5 text-xs text-(--color-error)"
-            >
-              <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
-              <span>{error}</span>
-            </motion.p>
-          ) : hint ? (
+          {!error && hint ? (
             <p
               key="hint"
               id={messageId}

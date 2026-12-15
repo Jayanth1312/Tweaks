@@ -3,13 +3,9 @@ import { motion, useReducedMotion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { playClickSound } from "@/lib/sound"
 
-const BOUNCE_SPRING = "var(--motion-ease-bounce, cubic-bezier(0.34, 1.7, 0.5, 1))"
-const BOUNCE_DUR = "var(--motion-dur-bounce, 460ms)"
-
-const TAB_INDICATOR_SPRING = {
-  type: "spring",
-  stiffness: 500,
-  damping: 30,
+const TAB_INDICATOR_TRANSITION = {
+  duration: 0.2,
+  ease: [0.22, 1, 0.36, 1],
 } as const
 
 interface TabsContextValue {
@@ -206,7 +202,7 @@ export function TabsList({
   const indicatorTransition =
     prefersReducedMotion || !indicator?.animate
       ? { duration: 0 }
-      : TAB_INDICATOR_SPRING
+      : TAB_INDICATOR_TRANSITION
 
   const indicatorTarget = indicator
     ? ctx.variant === "underline"
@@ -231,8 +227,10 @@ export function TabsList({
       onKeyDown={handleKeyDown}
       className={cn(
         "relative inline-flex items-center",
-        ctx.variant === "segmented" &&
-          "squircle-corners rounded-[14px] border border-(--color-border) bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] p-1",
+        ctx.variant === "segmented" && [
+          "squircle-corners overflow-hidden rounded-[16px] bg-[color-mix(in_srgb,var(--color-fg)_9%,transparent)] p-1",
+          ctx.size === "sm" ? "h-9" : "h-10",
+        ],
         ctx.variant === "underline" &&
           "w-full gap-1 border-b border-(--color-border)",
         ctx.variant === "pills" && "gap-1.5",
@@ -249,8 +247,7 @@ export function TabsList({
           className={cn(
             "pointer-events-none absolute top-0 left-0 z-0",
             ctx.variant === "segmented" && [
-              "squircle-corners bg-(--color-bg) shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-fg)_16%,transparent),0_1px_2px_rgb(0_0_0/0.06)]",
-              ctx.size === "sm" ? "rounded-[8px]" : "rounded-[9px]",
+              "squircle-corners rounded-[14px] bg-(--color-bg) shadow-[0_1px_2px_rgb(0_0_0/0.08)]",
             ],
             ctx.variant === "pills" && [
               "squircle-corners bg-(--color-surface-2)",
@@ -276,17 +273,10 @@ export function TabsTrigger({
   className,
   children,
   onClick,
-  onPointerDown,
-  onPointerUp,
-  onPointerLeave,
-  onPointerCancel,
-  onBlur,
   style,
   ...props
 }: TabsTriggerProps) {
   const ctx = React.useContext(TabsContext)
-  const prefersReducedMotion = useReducedMotion()
-  const [pressed, setPressed] = React.useState(false)
   if (!ctx) {
     throw new Error("TabsTrigger must be used within Tabs")
   }
@@ -314,34 +304,18 @@ export function TabsTrigger({
       data-state={isActive ? "active" : "inactive"}
       disabled={disabled}
       onClick={handleClick}
-      onPointerDown={(e) => {
-        if (!disabled) setPressed(true)
-        onPointerDown?.(e)
-      }}
-      onPointerUp={(e) => {
-        setPressed(false)
-        onPointerUp?.(e)
-      }}
-      onPointerCancel={(e) => {
-        setPressed(false)
-        onPointerCancel?.(e)
-      }}
-      onPointerLeave={(e) => {
-        setPressed(false)
-        onPointerLeave?.(e)
-      }}
-      onBlur={(e) => {
-        setPressed(false)
-        onBlur?.(e)
-      }}
       className={cn(
-        "squircle-corners relative z-10 inline-flex cursor-pointer items-center justify-center font-medium leading-none whitespace-nowrap transition-colors duration-(--motion-dur-fast) ease-(--motion-ease-out) select-none touch-manipulation",
+        "squircle-corners relative z-10 inline-flex cursor-pointer items-center justify-center font-medium leading-normal whitespace-nowrap transition-colors duration-(--motion-dur-fast) ease-(--motion-ease-out) select-none touch-manipulation",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-accent)",
         "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45",
         "motion-reduce:!transition-none",
-        ctx.size === "sm"
-          ? "h-8 rounded-[8px] px-2.5 text-xs"
-          : "h-9 rounded-[9px] px-3.5 text-sm",
+        ctx.variant === "segmented"
+          ? ctx.size === "sm"
+            ? "h-full rounded-[14px] px-3 text-xs"
+            : "h-full rounded-[14px] px-4 text-sm"
+          : ctx.size === "sm"
+            ? "h-8 rounded-[8px] px-2.5 text-xs"
+            : "h-9 rounded-[9px] px-3.5 text-sm",
         isActive
           ? "text-(--color-fg)"
           : "text-(--color-muted) hover:text-(--color-fg)",
@@ -353,18 +327,7 @@ export function TabsTrigger({
       }}
       {...props}
     >
-      <span
-        className="relative z-10 inline-flex items-center justify-center gap-1.5 leading-none motion-reduce:!transition-none motion-reduce:!transform-none"
-        style={{
-          transform:
-            pressed && !disabled && !prefersReducedMotion
-              ? "scaleX(1.02) scaleY(0.94)"
-              : "scaleX(1) scaleY(1)",
-          transition: prefersReducedMotion
-            ? "none"
-            : `transform ${BOUNCE_DUR} ${BOUNCE_SPRING}`,
-        }}
-      >
+      <span className="relative z-10 inline-flex h-full items-center justify-center gap-1.5 leading-none [&>svg]:block [&>svg]:shrink-0">
         {children}
       </span>
     </button>

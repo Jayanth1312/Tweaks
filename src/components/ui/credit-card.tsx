@@ -11,7 +11,12 @@ import { springs } from "@/lib/motion-tokens"
 import { playClickSound, playHoverSound } from "@/lib/sound"
 import { cn } from "@/lib/utils"
 
-export type CreditCardVendor = "visa" | "mastercard" | "amex" | "discover"
+export type CreditCardVendor =
+  | "visa"
+  | "mastercard"
+  | "amex"
+  | "discover"
+  | "unknown"
 
 export interface CreditCardProps
   extends Omit<
@@ -23,11 +28,11 @@ export interface CreditCardProps
   /** Issuer or brand title shown at the top-left corner. */
   issuer?: string
   /** Cardholder name shown above the card number. */
-  holderName?: string
+  holderName?: React.ReactNode
   /** Formatted expiration date (MM/YY). */
-  expiry?: string
-  /** Card number string (masked or formatted). */
-  cardNumber?: string
+  expiry?: React.ReactNode
+  /** Card number string or nodes (masked or formatted). */
+  cardNumber?: React.ReactNode
   /** Maximum 3D tilt angle in degrees along X and Y axes. */
   maxTilt?: number
   /**
@@ -39,6 +44,8 @@ export interface CreditCardProps
   trackingRef?: React.RefObject<HTMLElement | null>
   /** Show contactless NFC wave icon at the top-right corner. */
   contactless?: boolean
+  /** Enable hover tilt/zoom and press interactions. */
+  interactive?: boolean
   /** Enable subtle hover and tap sound cues. */
   sound?: boolean
 }
@@ -155,6 +162,19 @@ function VendorBadge({ vendor }: { vendor: CreditCardVendor }) {
     )
   }
 
+  if (vendor === "unknown") {
+    return (
+      <span
+        className="flex items-center gap-1"
+        aria-label="Card network pending"
+      >
+        <span className="size-1 rounded-full bg-white/55" />
+        <span className="size-1 rounded-full bg-white/55" />
+        <span className="size-1 rounded-full bg-white/55" />
+      </span>
+    )
+  }
+
   // Default: official Visa Inc. wordmark SVG
   return (
     <svg
@@ -180,6 +200,7 @@ export const CreditCard = React.forwardRef<HTMLDivElement, CreditCardProps>(
       proximity = 140,
       trackingRef,
       contactless = true,
+      interactive = true,
       sound = true,
       className,
       onClick,
@@ -274,7 +295,7 @@ export const CreditCard = React.forwardRef<HTMLDivElement, CreditCardProps>(
     }, [rawGlareOpacity, rawScale, rawX, rawY])
 
     React.useEffect(() => {
-      if (prefersReducedMotion) {
+      if (prefersReducedMotion || !interactive) {
         resetPose()
         return
       }
@@ -358,6 +379,7 @@ export const CreditCard = React.forwardRef<HTMLDivElement, CreditCardProps>(
         document.removeEventListener("mouseleave", handleBlurOrLeave)
       }
     }, [
+      interactive,
       prefersReducedMotion,
       proximity,
       rawGlareOpacity,
@@ -382,13 +404,13 @@ export const CreditCard = React.forwardRef<HTMLDivElement, CreditCardProps>(
           ref={setRefs}
           role="region"
           aria-label={`${issuer} ${vendor} credit card`}
-          tabIndex={0}
+          tabIndex={interactive ? 0 : -1}
           onClick={(e) => {
-            if (sound) playClickSound()
+            if (interactive && sound) playClickSound()
             onClick?.(e)
           }}
           onPointerDown={(e) => {
-            if (!prefersReducedMotion) {
+            if (interactive && !prefersReducedMotion) {
               isPressedRef.current = true
               rawScale.set(0.962)
             }
@@ -396,7 +418,7 @@ export const CreditCard = React.forwardRef<HTMLDivElement, CreditCardProps>(
           }}
           onPointerUp={(e) => {
             isPressedRef.current = false
-            if (!prefersReducedMotion) {
+            if (interactive && !prefersReducedMotion) {
               rawScale.set(
                 e.pointerType === "touch"
                   ? 1
@@ -409,17 +431,17 @@ export const CreditCard = React.forwardRef<HTMLDivElement, CreditCardProps>(
           }}
           onPointerCancel={(e) => {
             isPressedRef.current = false
-            if (!prefersReducedMotion) {
+            if (interactive && !prefersReducedMotion) {
               rawScale.set(1)
             }
             onPointerCancel?.(e)
           }}
           style={{
-            rotateX,
-            rotateY,
-            x: translateX,
-            y: translateY,
-            scale: prefersReducedMotion ? 1 : smoothScale,
+            rotateX: interactive ? rotateX : 0,
+            rotateY: interactive ? rotateY : 0,
+            x: interactive ? translateX : 0,
+            y: interactive ? translateY : 0,
+            scale: interactive && !prefersReducedMotion ? smoothScale : 1,
             transformStyle: "preserve-3d",
             boxShadow,
             backgroundImage:
@@ -428,7 +450,8 @@ export const CreditCard = React.forwardRef<HTMLDivElement, CreditCardProps>(
             ...style,
           }}
           className={cn(
-            "squircle-corners relative aspect-[1.586/1] w-full cursor-pointer rounded-[18px] p-5 sm:p-6 text-white touch-manipulation",
+            "squircle-corners relative aspect-[1.586/1] w-full rounded-[18px] p-5 sm:p-6 text-white touch-manipulation",
+            interactive && "cursor-pointer",
             "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--color-accent)",
             "motion-reduce:!transform-none"
           )}
