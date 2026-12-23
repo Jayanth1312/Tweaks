@@ -11,7 +11,7 @@ export interface SegmentedTweakControl {
   key: string
   label: string
   defaultValue: string
-  options: readonly TweakOption[]
+  options: readonly (TweakOption & { updates?: Readonly<Record<string, string>> })[]
 }
 
 export interface SelectTweakControl {
@@ -106,6 +106,127 @@ const SPINNER_VARIANT_OPTIONS: readonly TweakOption[] = [
 ]
 
 export const COMPONENT_TWEAKS: Record<string, readonly TweakControl[]> = {
+  sidebar: [
+    {
+      kind: "segmented",
+      key: "variant",
+      label: "Variant",
+      defaultValue: "classic",
+      options: [
+        { value: "classic", label: "Classic", updates: { mode: "expanded" } },
+        { value: "split", label: "Split", updates: { mode: "expanded" } },
+      ],
+    },
+    {
+      kind: "select",
+      key: "mode",
+      label: "State",
+      defaultValue: "expanded",
+      options: [
+        { value: "expanded", label: "Expanded" },
+        { value: "compact", label: "Compact" },
+        { value: "closed", label: "Closed" },
+      ],
+    },
+    {
+      kind: "segmented",
+      key: "collapse",
+      label: "Collapse to",
+      defaultValue: "compact",
+      options: [
+        { value: "compact", label: "Compact", updates: { mode: "compact" } },
+        { value: "closed", label: "Closed", updates: { mode: "closed" } },
+      ],
+    },
+    { kind: "toggle", key: "search", label: "Search", defaultValue: false },
+  ],
+  textarea: [
+    { kind: "toggle", key: "grow", label: "Auto grow", defaultValue: true },
+    { kind: "toggle", key: "disabled", label: "Disabled", defaultValue: false },
+    {
+      kind: "text",
+      key: "placeholder",
+      label: "Placeholder",
+      defaultValue: "Write a message…",
+    },
+  ],
+  "otp-input": [
+    {
+      kind: "segmented",
+      key: "variant",
+      label: "Layout",
+      defaultValue: "single",
+      options: [
+        { value: "single", label: "Single" },
+        { value: "double", label: "Double" },
+      ],
+    },
+    { kind: "toggle", key: "mask", label: "Mask digits", defaultValue: false },
+    { kind: "toggle", key: "disabled", label: "Disabled", defaultValue: false },
+  ],
+  "alert-dialog": [
+    {
+      kind: "select",
+      key: "variant",
+      label: "Variant",
+      defaultValue: "error",
+      options: [
+        { value: "error", label: "Error" },
+        { value: "success", label: "Success" },
+        { value: "warning", label: "Warning" },
+      ],
+    },
+  ],
+  avatar: [
+    {
+      kind: "segmented",
+      key: "variant",
+      label: "Layout",
+      defaultValue: "single",
+      options: [
+        { value: "single", label: "Single" },
+        { value: "group", label: "Group" },
+      ],
+    },
+    {
+      kind: "select",
+      key: "status",
+      label: "Presence",
+      defaultValue: "online",
+      options: [
+        { value: "online", label: "Online" },
+        { value: "offline", label: "Offline" },
+        { value: "away", label: "Away" },
+        { value: "busy", label: "Busy" },
+        { value: "none", label: "None" },
+      ],
+    },
+    { kind: "slider", key: "size", label: "Size", defaultValue: 64, min: 32, max: 64, step: 4 },
+  ],
+  "button-group": [
+    {
+      kind: "select",
+      key: "variant",
+      label: "Layout",
+      defaultValue: "expanding",
+      options: [
+        { value: "expanding", label: "Expanding" },
+        { value: "joined", label: "Joined" },
+        { value: "split", label: "Split" },
+      ],
+    },
+    {
+      kind: "segmented",
+      key: "size",
+      label: "Size",
+      defaultValue: "md",
+      options: [
+        { value: "md", label: "Medium" },
+        { value: "sm", label: "Small" },
+      ],
+    },
+  ],
+  "context-menu": [{ kind: "toggle", key: "nested", label: "Submenu", defaultValue: true }],
   button: [
     {
       kind: "select",

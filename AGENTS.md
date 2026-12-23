@@ -2,6 +2,8 @@
 
 Instructions and project map for AI coding agents working in `/home/jay/Projects/tweak`.
 
+**Before creating or changing any component, page, or showcase, read and follow [DESIGN.md](./DESIGN.md).** Use its design tokens, interaction rules, registry instructions, and review checklist. Keep it current when shared patterns change. `DESIGN_RULES.md` provides historical background.
+
 ---
 
 ## 1. Runtime & Exact CLI Commands
@@ -72,23 +74,23 @@ Use this map to jump directly to the file you need instead of scanning the repo.
 - `worker/index.ts` — Cloudflare Worker entry
 
 ### Pages (`src/pages/`)
-- `src/App.tsx` — Top-level `wouter` routes (`/`, `/components`, `/components/:slug`, `/preview/:slug`, `/tools`, `/tools/:slug`)
+- `src/App.tsx` — Top-level `wouter` routes (`/`, `/components`, `/components/:slug`, `/preview/:slug`, `/pages`, `/pages/:slug`)
 - `src/main.tsx` — React root mount
 - `src/index.css` — Global CSS variables (`--color-bg`, `--color-fg`, `--color-surface`, `--color-border`, etc.), squircle utilities, Tailwind theme tokens
 - `src/pages/Home.tsx` — Landing page
 - `src/pages/Components.tsx` — Component gallery (`/components`) with sticky gradual-blur header, search, sort by id/category
 - `src/pages/ComponentPage.tsx` — Component detail page (`/components/:slug`)
 - `src/pages/PreviewPage.tsx` — Standalone full-screen preview (`/preview/:slug`) with `<- Back` and theme toggle
-- `src/pages/Tools.tsx` / `src/pages/ToolPage.tsx` — Tools index and individual tool pages
+- `src/pages/Pages.tsx` / `src/pages/PageDetail.tsx` — Page gallery and individual template studios
 - `src/pages/NotFound.tsx` — 404 page
 
 ### Layout & Shared Chrome (`src/components/layout/`, `src/components/showcase/`, `src/components/`)
 - `src/components/layout/Layout.tsx` — App shell wrapper (skips header/footer on studio/preview routes)
 - `src/components/layout/Header.tsx` / `Footer.tsx` / `CitySkyline.tsx` / `citySkylineData.ts` — Site header and animated skyline footer
 - `src/components/layout/BackLink.tsx` — Animated chevron-to-arrow back link (`<- Home`, `<- Components`, `<- Back`)
-- `src/components/layout/BrandMascot.tsx` / `ToolShell.tsx` — Brand mascot & tool page wrapper
+- `src/components/layout/BrandMascot.tsx` — Brand mascot
 - `src/components/ComponentCollection.tsx` — Component cards grid on `/components`
-- `src/components/ToolCollection.tsx` — Tool cards grid on `/tools`
+- `src/components/PageCollection.tsx` — Live page thumbnails on `/pages`
 - `src/components/ThemeToggleButton.tsx` — Light/dark theme dot toggle (uses `Button`, shortcut `T`)
 - `src/components/CopyButton.tsx` — Copy-to-clipboard button
 - `src/components/showcase/AnimatedTitle.tsx` — Animated page/section title
@@ -113,13 +115,13 @@ Use this map to jump directly to the file you need instead of scanning the repo.
 
 ### Blueprints (`src/components/blueprint/`)
 - `src/components/blueprint/ComponentBlueprints.tsx` — Blueprint illustrations for each component
-- `src/components/blueprint/BlueprintParts.tsx` / `DraftPrimitives.tsx` / `ExtraBlueprints.tsx` / `ToolBlueprints.tsx` — Shared blueprint SVG primitives & tool blueprints
+- `src/components/blueprint/BlueprintParts.tsx` / `DraftPrimitives.tsx` / `ExtraBlueprints.tsx` — Shared blueprint SVG primitives and illustrations
 
-### Component Library & Registry (`src/components/ui/`, `src/components-library/`, `src/tools/`)
+### Component and Page Libraries (`src/components/ui/`, `src/components-library/`, `src/pages-library/`)
 - `src/components-library/registry.ts` — Master `COMPONENTS_REGISTRY` (metadata, props, dependencies, showcase component, raw source loaders)
 - `src/components-library/<slug>/index.tsx` — Demo/showcase wrapper for each component (reads tweaks via `useTweak*`, renders `src/components/ui/<slug>.tsx`)
 - `src/components/ui/<component>.tsx` — Reusable UI component implementations (`button.tsx`, `breadcrumbs.tsx`, `navbar.tsx`, `flip-clock.tsx`, `calendar.tsx`, `date-picker.tsx`, `dialog.tsx`, `dropdown.tsx`, `input.tsx`, `slider.tsx`, `switch.tsx`, `tabs.tsx`, etc.)
-- `src/tools/registry.ts` & `src/tools/placeholder/index.tsx` — Tools registry and tool implementations
+- `src/pages-library/registry.ts` & `src/pages-library/<slug>/` — Page metadata, showcase wrappers, and reusable templates
 
 ### Hooks & Utilities (`src/hooks/`, `src/lib/`)
 - `src/hooks/use-screen-size.ts` — Responsive breakpoint hook (`lessThan("md")`, etc.)

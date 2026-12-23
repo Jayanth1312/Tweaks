@@ -35,6 +35,14 @@ import FlipClockShowcase from "./flip-clock"
 import FileUploadShowcase from "./file-upload"
 import MusicPlayerShowcase from "./music-player"
 import NavbarShowcase from "./navbar"
+import SidebarShowcase from "./sidebar"
+import TableShowcase from "./table"
+import TextareaShowcase from "./textarea"
+import OtpInputShowcase from "./otp-input"
+import AlertDialogShowcase from "./alert-dialog"
+import AvatarShowcase from "./avatar"
+import ButtonGroupShowcase from "./button-group"
+import ContextMenuShowcase from "./context-menu"
 
 export interface ComponentProp {
   name: string
@@ -3049,7 +3057,393 @@ export function Example() {
       ]
     },
     component: NavbarShowcase,
-  }
+  },
+  {
+    slug: "sidebar",
+    title: "Sidebar",
+    category: "Navigation",
+    blurb: "Classic and split sidebars with compact and fully closed states.",
+    summary:
+      "Classic navigation expands folders inline. Split navigation keeps a persistent icon rail beside the selected section. Both layouts support search, pinned utilities and a custom footer.",
+    interaction: "Try Split in Controls to see the Settings panel. Collapse it with the toggle beside its title, then select a rail icon to open that section.",
+    dependencies: [
+      { name: "motion" },
+      { name: "lucide-react" },
+      { name: "cn" },
+      { name: "class-variance-authority" },
+      { name: "@radix-ui/react-slot" },
+    ],
+    installPackages: [
+      "motion",
+      "lucide-react",
+      "cn",
+      "class-variance-authority",
+      "@radix-ui/react-slot",
+    ],
+    props: [
+      {
+        name: "items",
+        type: "SidebarItem[]",
+        description: "Navigation entries with optional counts and children.",
+      },
+      { name: "variant", type: '"classic" | "split"', description: "Show children inline or in a section panel." },
+      { name: "mode", type: "SidebarMode", description: "Expanded, compact or closed." },
+      { name: "utilities", type: "SidebarItem[]", description: "Navigation pinned above the footer." },
+      { name: "defaultSection", type: "string", description: "Initially expanded section label." },
+      { name: "searchable", type: "boolean", description: "Show the search field." },
+      { name: "children", type: "ReactNode", description: "Page content displayed beside the sidebar inside a shared frame." },
+      {
+        name: "onModeChange",
+        type: "(mode: SidebarMode) => void",
+        description: "Updates the layout.",
+      },
+      {
+        name: "collapseTo",
+        type: '"compact" | "closed"',
+        description: "Target of the collapse button.",
+      },
+    ],
+    usage: `import { useState } from "react"
+import { Sidebar, type SidebarMode } from "@/components/ui/sidebar"
+import { Folder, House } from "lucide-react"
+
+export function Example() {
+  const [mode, setMode] = useState<SidebarMode>("expanded")
+  const [active, setActive] = useState("Home")
+  return (
+    <div className="h-[28rem] w-full max-w-[700px]">
+      <Sidebar
+        brand="Studio"
+        variant="classic"
+        items={[
+          { label: "Home", icon: <House /> },
+          { label: "Folders", icon: <Folder />, children: ["Recent", "Shared"] },
+        ]}
+        active={active}
+        onSelect={setActive}
+        mode={mode}
+        onModeChange={setMode}
+      >
+        <h2 className="p-4 text-lg font-semibold">{active}</h2>
+      </Sidebar>
+    </div>
+  )
+}`,
+    hasBlueprint: true,
+    fullStage: true,
+    loadFiles: async () => [
+      {
+        path: "components/ui/sidebar.tsx",
+        content: (await import("@/components/ui/sidebar.tsx?raw")).default,
+      },
+      {
+        path: "components/ui/sidebar-toggle-icon.tsx",
+        content: (await import("@/components/ui/sidebar-toggle-icon.tsx?raw")).default,
+      },
+      {
+        path: "components/ui/tooltip.tsx",
+        content: (await import("@/components/ui/tooltip.tsx?raw")).default,
+      },
+      {
+        path: "hooks/use-mounted.ts",
+        content: (await import("@/hooks/use-mounted.ts?raw")).default,
+      },
+      {
+        path: "components/ui/button.tsx",
+        content: (await import("@/components/ui/button.tsx?raw")).default,
+      },
+      {
+        path: "components/ui/input.tsx",
+        content: (await import("@/components/ui/input.tsx?raw")).default,
+      },
+      { path: "lib/utils.ts", content: (await import("@/lib/utils.ts?raw")).default },
+      {
+        path: "lib/motion-tokens.ts",
+        content: (await import("@/lib/motion-tokens.ts?raw")).default,
+      },
+      { path: "lib/sound.ts", content: (await import("@/lib/sound.ts?raw")).default },
+    ],
+    component: SidebarShowcase,
+  },
+  {
+    slug: "table",
+    title: "Table",
+    category: "Display",
+    blurb: "A simple table for structured text and numbers.",
+    summary: "Display rows with column headers, subtle dividers and an optional footer.",
+    interaction: "Hover or press a track to see its row highlight.",
+    dependencies: [{ name: "cn" }],
+    installPackages: ["cn"],
+    props: [
+      { name: "children", type: "ReactNode", description: "Native table sections and rows." },
+      { name: "className", type: "string", description: "Additional styles for the table." },
+    ],
+    usage: `import { Table } from "@/components/ui/table"
+
+export function Example() {
+  return (
+    <Table aria-label="Playlist">
+      <thead><tr><th scope="col">Track</th><th scope="col">Artist</th></tr></thead>
+      <tbody><tr><th scope="row">Window Seat</th><td>Mira Lane</td></tr></tbody>
+    </Table>
+  )
+}`,
+    hasBlueprint: true,
+    loadFiles: async () => [
+      {
+        path: "components/ui/table.tsx",
+        content: (await import("@/components/ui/table.tsx?raw")).default,
+      },
+      { path: "lib/utils.ts", content: (await import("@/lib/utils.ts?raw")).default },
+    ],
+    component: TableShowcase,
+  },
+  {
+    slug: "textarea",
+    title: "Textarea",
+    category: "Input",
+    blurb: "A multiline text field with optional automatic resizing.",
+    summary:
+      "Use a native textarea with a resize handle or let it grow with the message up to a fixed height.",
+    interaction: "Type a message to see the field grow and the character count update.",
+    dependencies: [{ name: "cn" }],
+    installPackages: ["cn"],
+    props: [
+      { name: "autoGrow", type: "boolean", description: "Grow vertically as text wraps." },
+      { name: "rows", type: "number", description: "Initial height in lines." },
+    ],
+    usage: `import { Textarea } from "@/components/ui/textarea"
+
+export function Example() {
+  return <Textarea autoGrow placeholder="Write a message…" aria-label="Message" />
+}`,
+    hasBlueprint: true,
+    loadFiles: async () => [
+      {
+        path: "components/ui/textarea.tsx",
+        content: (await import("@/components/ui/textarea.tsx?raw")).default,
+      },
+      { path: "lib/utils.ts", content: (await import("@/lib/utils.ts?raw")).default },
+    ],
+    component: TextareaShowcase,
+  },
+  {
+    slug: "otp-input",
+    title: "OTP input",
+    category: "Input",
+    blurb: "One-time codes in a single row or two groups of three.",
+    summary:
+      "Enter a four-digit code or a six-digit code split into two groups. The field supports paste, autofill and masking.",
+    interaction: "Type or paste a numeric code. Turn on masking to hide each digit.",
+    dependencies: [{ name: "@base-ui/react" }],
+    installPackages: ["@base-ui/react"],
+    props: [
+      {
+        name: "variant",
+        type: '"single" | "double"',
+        description: "Four or six numeric slots.",
+      },
+      { name: "mask", type: "boolean", description: "Hide entered digits." },
+      {
+        name: "onValueComplete",
+        type: "(code: string) => void",
+        description: "Called when all slots are filled.",
+      },
+    ],
+    usage: `import { OtpInput } from "@/components/ui/otp-input"
+
+export function Example() {
+  return <OtpInput variant="double" aria-label="Verification code" />
+}`,
+    hasBlueprint: true,
+    loadFiles: async () => [
+      {
+        path: "components/ui/otp-input.tsx",
+        content: (await import("@/components/ui/otp-input.tsx?raw")).default,
+      },
+    ],
+    component: OtpInputShowcase,
+  },
+  {
+    slug: "alert-dialog",
+    title: "Alert dialog",
+    category: "Overlay",
+    blurb: "Focused alerts for errors, confirmations and successful actions.",
+    summary:
+      "Show a compact success message, an error with an acknowledgment button or a warning with a cancel action.",
+    interaction: "Open the alert and dismiss it with its controls or Escape.",
+    dependencies: [
+      { name: "@base-ui/react" },
+      { name: "motion" },
+      { name: "lucide-react" },
+      { name: "cn" },
+      { name: "class-variance-authority" },
+      { name: "@radix-ui/react-slot" },
+    ],
+    installPackages: [
+      "@base-ui/react",
+      "motion",
+      "lucide-react",
+      "cn",
+      "class-variance-authority",
+      "@radix-ui/react-slot",
+    ],
+    props: [
+      {
+        name: "variant",
+        type: '"success" | "error" | "warning"',
+        description: "Alert tone and layout.",
+      },
+      { name: "trigger", type: "ReactElement", description: "Control that opens the dialog." },
+      { name: "onConfirm", type: "() => void", description: "Runs on the primary action." },
+    ],
+    usage: `import { AlertDialog } from "@/components/ui/alert-dialog"
+
+export function Example() {
+  return <AlertDialog trigger={<button>Show alert</button>} title="Changes saved" description="Your profile is up to date." variant="success" />
+}`,
+    hasBlueprint: true,
+    loadFiles: async () => [
+      {
+        path: "components/ui/alert-dialog.tsx",
+        content: (await import("@/components/ui/alert-dialog.tsx?raw")).default,
+      },
+      {
+        path: "components/ui/button.tsx",
+        content: (await import("@/components/ui/button.tsx?raw")).default,
+      },
+      { path: "lib/utils.ts", content: (await import("@/lib/utils.ts?raw")).default },
+      {
+        path: "lib/motion-tokens.ts",
+        content: (await import("@/lib/motion-tokens.ts?raw")).default,
+      },
+    ],
+    component: AlertDialogShowcase,
+  },
+  {
+    slug: "avatar",
+    title: "Avatar",
+    category: "Display",
+    blurb: "Profile photos with presence indicators and overlapping groups.",
+    summary:
+      "Display a photo with initials as a fallback. Add a presence indicator or stack several profiles with an overflow count.",
+    interaction: "Choose a presence status or switch to a group with an overflow count.",
+    dependencies: [{ name: "@base-ui/react" }],
+    installPackages: ["@base-ui/react"],
+    props: [
+      { name: "name", type: "string", description: "Accessible name and fallback initials." },
+      { name: "src", type: "string", description: "Portrait URL." },
+      { name: "status", type: "string", description: "Optional presence indicator." },
+      { name: "size", type: "number", description: "Diameter in pixels." },
+    ],
+    usage: `import { Avatar } from "@/components/ui/avatar"
+
+export function Example() {
+  return <Avatar name="Aria Wells" status="online" />
+}`,
+    hasBlueprint: true,
+    loadFiles: async () => [
+      {
+        path: "components/ui/avatar.tsx",
+        content: (await import("@/components/ui/avatar.tsx?raw")).default,
+      },
+    ],
+    component: AvatarShowcase,
+  },
+  {
+    slug: "button-group",
+    title: "Button group",
+    category: "Actions",
+    blurb: "Joined, split and expanding action toolbars.",
+    summary:
+      "Group actions in a single row or reveal labels as focus moves. Actions can confirm in place after an asynchronous operation.",
+    interaction:
+      "Hover or use arrow keys to reveal labels. Tap a collapsed action twice to activate it.",
+    dependencies: [
+      { name: "motion" },
+      { name: "lucide-react" },
+      { name: "cn" },
+      { name: "class-variance-authority" },
+      { name: "@radix-ui/react-slot" },
+    ],
+    installPackages: ["motion", "lucide-react", "cn", "class-variance-authority", "@radix-ui/react-slot"],
+    props: [
+      {
+        name: "items",
+        type: "ButtonGroupItem[]",
+        description: "Actions with optional confirmations and async handlers.",
+      },
+      {
+        name: "expanding",
+        type: "boolean",
+        description: "Reveal a label on hover, focus or touch.",
+      },
+      {
+        name: "confirmDuration",
+        type: "number",
+        description: "Confirmation duration in milliseconds.",
+      },
+    ],
+    usage: `import { ButtonGroup } from "@/components/ui/button-group"
+
+export function Example() {
+  return <ButtonGroup label="Messages" expanding items={[{ id: "save", icon: "↓", label: "Save" }]} />
+}`,
+    hasBlueprint: true,
+    loadFiles: async () => [
+      {
+        path: "components/ui/button-group.tsx",
+        content: (await import("@/components/ui/button-group.tsx?raw")).default,
+      },
+      {
+        path: "components/ui/button.tsx",
+        content: (await import("@/components/ui/button.tsx?raw")).default,
+      },
+      { path: "lib/utils.ts", content: (await import("@/lib/utils.ts?raw")).default },
+      {
+        path: "lib/motion-tokens.ts",
+        content: (await import("@/lib/motion-tokens.ts?raw")).default,
+      },
+    ],
+    component: ButtonGroupShowcase,
+  },
+  {
+    slug: "context-menu",
+    title: "Context menu",
+    category: "Overlay",
+    blurb: "A pointer-positioned menu with nested actions.",
+    summary:
+      "Attach actions to a region and group related commands in submenus. The menu adjusts its position near viewport edges.",
+    interaction: "Right-click, touch and hold, or focus the area and press Shift+F10.",
+    dependencies: [{ name: "@base-ui/react" }, { name: "lucide-react" }],
+    installPackages: ["@base-ui/react", "lucide-react"],
+    props: [
+      {
+        name: "items",
+        type: "ContextAction[]",
+        description: "Actions with optional icons, separators and nested menus.",
+      },
+      {
+        name: "children",
+        type: "ReactNode",
+        description: "Content that opens the context menu.",
+      },
+    ],
+    usage: `import { Copy } from "lucide-react"
+import { ContextMenu } from "@/components/ui/context-menu"
+
+export function Example() {
+  return <ContextMenu items={[{ label: "Copy", icon: <Copy />, onSelect: () => { void navigator.clipboard.writeText("Notes") } }]}>Notes</ContextMenu>
+}`,
+    hasBlueprint: true,
+    loadFiles: async () => [
+      {
+        path: "components/ui/context-menu.tsx",
+        content: (await import("@/components/ui/context-menu.tsx?raw")).default,
+      },
+    ],
+    component: ContextMenuShowcase,
+  },
 ]
 
 export function getComponentBySlug(slug: string): ComponentEntry | undefined {

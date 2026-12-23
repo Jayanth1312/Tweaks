@@ -1,4 +1,5 @@
 import { useId, type CSSProperties, type JSX } from "react"
+import { WorkspaceBlueprint } from "./WorkspaceBlueprints"
 import {
   beat,
   DRAFT_BEAT,
@@ -5159,6 +5160,14 @@ function CalendarBlueprint() {
 /* -------------------------------------------------------------------------- */
 
 const COMPONENT_BLUEPRINTS: Record<string, () => JSX.Element> = {
+  "sidebar": () => <WorkspaceBlueprint slug="sidebar" />,
+  "table": () => <WorkspaceBlueprint slug="table" />,
+  "textarea": () => <WorkspaceBlueprint slug="textarea" />,
+  "otp-input": () => <WorkspaceBlueprint slug="otp-input" />,
+  "alert-dialog": () => <WorkspaceBlueprint slug="alert-dialog" />,
+  "avatar": () => <WorkspaceBlueprint slug="avatar" />,
+  "button-group": () => <WorkspaceBlueprint slug="button-group" />,
+  "context-menu": () => <WorkspaceBlueprint slug="context-menu" />,
   "expanding-ai-input": ExpandingAiInputBlueprint,
   button: ButtonBlueprint,
   badge: BadgeBlueprint,

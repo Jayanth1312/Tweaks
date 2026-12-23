@@ -7,6 +7,14 @@ import { animate, useReducedMotion } from 'motion/react'
 import { cn } from '@/lib/utils'
 import { springs } from '@/lib/motion-tokens'
 
+const containedPressSpring = {
+  type: 'spring',
+  stiffness: 540,
+  damping: 47,
+  mass: 1,
+  velocity: 0,
+} as const
+
 export const buttonVariants = cva(
   [
     'squircle-corners inline-flex items-center justify-center gap-1.5 whitespace-nowrap font-normal',
@@ -53,6 +61,8 @@ export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
   asChild?: boolean
   hoverSound?: boolean
+  /** Keeps the press animation within the button's resting bounds. */
+  containedPress?: boolean
   loading?: boolean
   /** Accessible label announced while an action is in progress. */
   loadingLabel?: string
@@ -118,6 +128,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       size,
       asChild = false,
       hoverSound = true,
+      containedPress = false,
       loading = false,
       loadingLabel,
       loadingIndicator,
@@ -171,8 +182,12 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       pressedRef.current = false
       const element = internalRef.current
       if (!element) return
-      animate(element, { scaleX: 1, scaleY: 1, y: 0 }, { ...springs.overshoot })
-    }, [])
+      animate(
+        element,
+        { scaleX: 1, scaleY: 1, y: 0 },
+        containedPress ? containedPressSpring : springs.overshoot,
+      )
+    }, [containedPress])
 
     const handlePointerDown = React.useCallback(
       (event: React.PointerEvent<HTMLButtonElement>) => {
@@ -184,11 +199,11 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         pressedRef.current = true
         animate(
           element,
-          { scaleX: 1.025, scaleY: 0.935, y: 1 },
-          { ...springs.press },
+          { scaleX: containedPress ? 1 : 1.025, scaleY: 0.935, y: containedPress ? 0 : 1 },
+          containedPress ? containedPressSpring : springs.press,
         )
       },
-      [onPointerDown, isDisabled, prefersReducedMotion],
+      [onPointerDown, isDisabled, prefersReducedMotion, containedPress],
     )
 
     const handlePointerUp = React.useCallback(

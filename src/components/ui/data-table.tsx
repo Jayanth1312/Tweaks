@@ -66,6 +66,8 @@ export interface DataTableProps<TData>
   defaultSortDirection?: SortDirection
   /** Empty state message when no rows match. */
   emptyMessage?: string
+  pagination?: { page: number; size: number; onPageChange: (page: number) => void }
+  renderPagination?: (page: number, pageCount: number) => React.ReactNode
 }
 
 function defaultGetRowId<TData>(row: TData, index: number): string {
@@ -202,6 +204,8 @@ export function DataTable<TData>({
   defaultSortId,
   defaultSortDirection = "desc",
   emptyMessage = "No matching records found.",
+  pagination,
+  renderPagination,
   className,
   ...props
 }: DataTableProps<TData>) {
@@ -284,14 +288,17 @@ export function DataTable<TData>({
     })
   }, [filteredData, columns, sortId, sortDirection])
 
+  const pageSize = Math.max(1, pagination?.size ?? sortedData.length)
+  const pageCount = Math.max(1, Math.ceil(sortedData.length / pageSize))
+  const page = Math.max(0, Math.min(pagination?.page ?? 0, pageCount - 1))
   const visibleRowEntries = React.useMemo(
     () =>
-      sortedData.map((row, idx) => ({
+      sortedData.slice(page * pageSize, (page + 1) * pageSize).map((row, idx) => ({
         row,
-        id: getRowId(row, idx),
-        idx,
+        id: getRowId(row, page * pageSize + idx),
+        idx: page * pageSize + idx,
       })),
-    [sortedData, getRowId]
+    [sortedData, getRowId, page, pageSize]
   )
 
   const selectedSet = React.useMemo(() => new Set(selectedIds), [selectedIds])
@@ -331,6 +338,7 @@ export function DataTable<TData>({
 
   const handleSort = (col: DataTableColumn<TData>) => {
     if (!col.sortable) return
+    pagination?.onPageChange(0)
     playClickSound()
     if (sortId !== col.id) {
       setSortId(col.id)
@@ -370,12 +378,18 @@ export function DataTable<TData>({
                 type="text"
                 size="sm"
                 value={query}
-                onChange={(e) => updateQuery(e.target.value)}
+                onChange={(e) => {
+                  pagination?.onPageChange(0)
+                  updateQuery(e.target.value)
+                }}
                 placeholder={searchPlaceholder}
                 aria-label={searchPlaceholder}
                 leadingIcon={<Search className="size-3.5" />}
                 clearable
-                onClear={() => updateQuery("")}
+                onClear={() => {
+                  pagination?.onPageChange(0)
+                  updateQuery("")
+                }}
                 containerClassName="w-full min-w-0 sm:w-56"
               />
             )}
@@ -406,6 +420,7 @@ export function DataTable<TData>({
                     <th
                       key={col.id}
                       scope="col"
+                      aria-sort={isSorted ? (sortDirection === "asc" ? "ascending" : "descending") : undefined}
                       className={cn(
                         "px-3 py-3 text-[11px] font-medium tracking-[0.06em] whitespace-nowrap text-(--color-muted) uppercase select-none",
                         col.align === "end"
@@ -531,6 +546,7 @@ export function DataTable<TData>({
         </div>
       </div>
 
+      {renderPagination?.(page, pageCount)}
       <AnimatePresence>
         {selectable && selectedIds.length > 0 && (
           <motion.div

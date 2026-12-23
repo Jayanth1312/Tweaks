@@ -54,7 +54,7 @@ function PreviewBottomBar({
   return (
     <div
       className={cn(
-        "pointer-events-auto absolute bottom-0 left-1/2 z-40 flex -translate-x-1/2 items-center justify-center gap-1.5 pb-[env(safe-area-inset-bottom)] max-[359px]:gap-1 sm:gap-2",
+        "pointer-events-auto absolute inset-x-0 bottom-0 z-40 mx-auto flex items-center justify-center gap-1.5 pb-[env(safe-area-inset-bottom)] max-[359px]:gap-1 sm:gap-2",
         hasInstallCommand
           ? "w-fit max-w-[calc(100%-0.5rem)] flex-row sm:w-full sm:max-w-lg md:max-w-xl"
           : "w-fit"
@@ -391,7 +391,7 @@ function DetailShellInner({ meta, children, fullPagePreview }: DetailShellProps)
                           "md:pr-[clamp(0px,calc(100%-448px),264px)] lg:pr-[clamp(0px,calc(100%-448px),296px)]"
                       )}
                     >
-                      <div className="relative w-full">
+                      <div className="relative max-[52rem]:[body:has(agentation-toolbar)_&]:mr-16">
                         <PreviewBottomBar
                           meta={meta}
                           inspecting={inspecting}

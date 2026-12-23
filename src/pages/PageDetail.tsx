@@ -14,7 +14,7 @@ export function PageDetail() {
   const ShowcaseComponent = item.component
 
   return (
-    <DetailShell meta={item} fullPagePreview={item.slug === "billing"}>
+    <DetailShell meta={item} fullPagePreview={item.slug === "billing" || item.slug === "settings"}>
       <ShowcaseComponent meta={item} />
     </DetailShell>
   )

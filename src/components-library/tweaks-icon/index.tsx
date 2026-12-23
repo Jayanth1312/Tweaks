@@ -142,7 +142,7 @@ export default function TweaksIconShowcase({ meta }: ComponentShowcaseProps) {
             label="16px tab icon preview"
           />
           <span className="text-[12px] text-(--color-fg)">
-            tweak — Tiny UI tools
+            Tweaks - Components & Pages
           </span>
           <span className="font-mono text-[10px] text-(--color-subtle) tabular-nums">
             16px

@@ -1,6 +1,5 @@
 import { useState } from "react"
 import { ComponentBlueprint } from "@/components/blueprint/ComponentBlueprints"
-import { PagePrototype } from "@/components/detail/page-prototype"
 import { usePreviewControl } from "@/components/detail/preview-controls"
 import { useTweakString } from "@/components/detail/tweaks-config"
 import { Navbar, type NavbarItem } from "@/components/ui/navbar"
@@ -183,18 +182,13 @@ export default function NavbarShowcase({ meta }: ComponentShowcaseProps) {
   }
 
   return (
-    <div className="detail-preview-enter flex h-full w-full items-center justify-center pt-12 sm:pt-14">
-      <PagePrototype
-        mobile={isMobileMockup}
-        hideHeader
-        topOverlay={
-          <Navbar
-            brand={{ ariaLabel: "Tweak" }}
-            items={DEMO_ITEMS}
-            activeId={activeId}
-            onActiveChange={setActiveId}
-          />
-        }
+    <div className="detail-preview-enter h-full w-full overflow-y-auto px-4 pt-12 pb-20 sm:px-6 sm:pt-14">
+      <Navbar
+        className={isMobileMockup ? "max-w-[390px]" : undefined}
+        brand={{ ariaLabel: "Tweak" }}
+        items={DEMO_ITEMS}
+        activeId={activeId}
+        onActiveChange={setActiveId}
       />
     </div>
   )

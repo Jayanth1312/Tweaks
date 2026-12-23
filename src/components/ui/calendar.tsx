@@ -1678,8 +1678,7 @@ export function Calendar({
                           onPointerLeave={() => setHoveredMenuKey(null)}
                           className={cn(
                             "relative max-h-[204px] overflow-y-auto overscroll-contain p-1",
-                            "[&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent",
-                            "[&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-(--color-fg)/22 hover:[&::-webkit-scrollbar-thumb]:bg-(--color-fg)/38"
+                            "[scrollbar-width:thin] [scrollbar-color:color-mix(in_srgb,var(--color-fg)_35%,transparent)_transparent]"
                           )}
                         >
                           <span

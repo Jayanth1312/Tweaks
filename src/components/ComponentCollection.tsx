@@ -63,7 +63,7 @@ export function ComponentCard({
         style={wave(index)}
       >
         <BlueprintSheet
-          className="pointer-events-none relative z-10 flex min-h-40 flex-1 items-center justify-center sm:min-h-48"
+          className="pointer-events-none relative z-10 flex min-h-40 flex-1 items-center justify-center [content-visibility:auto] [overflow-clip-margin:1rem] sm:min-h-48"
           scale="md"
         >
           <ComponentBlueprint slug={item.slug} size="sheet" />

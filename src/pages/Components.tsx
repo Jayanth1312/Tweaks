@@ -227,7 +227,7 @@ export function Components() {
         <ComponentCollection components={sortedById} />
       )}
 
-      <div className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 sm:right-6 sm:bottom-6">
+      <div className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 sm:right-6 sm:bottom-6 [body:has(agentation-toolbar)_&]:bottom-20">
         <AnatomyLicenseNotice className="squircle-corners h-10 w-10 rounded-xl border border-(--color-border) bg-(--color-surface-2)" />
       </div>
     </div>

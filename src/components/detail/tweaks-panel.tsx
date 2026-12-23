@@ -47,10 +47,9 @@ function SegmentedRow({
   slug: string
   control: SegmentedTweakControl
 }) {
-  const [value, setValue] = usePreviewControl(
-    tweakControlKey(slug, control.key),
-    control.defaultValue
-  )
+  const { getValue, setValue } = usePreviewControlContext()
+  const key = tweakControlKey(slug, control.key)
+  const value = getValue(key, control.defaultValue)
 
   return (
     <div className="flex flex-col gap-2">
@@ -61,7 +60,13 @@ function SegmentedRow({
         variant="segmented"
         size="sm"
         value={value}
-        onValueChange={setValue}
+        onValueChange={(next) => {
+          setValue(key, next)
+          const option = control.options.find((item) => item.value === next)
+          for (const [otherKey, otherValue] of Object.entries(option?.updates ?? {})) {
+            setValue(tweakControlKey(slug, otherKey), otherValue)
+          }
+        }}
       >
         <TabsList aria-label={control.label} className="w-full">
           {control.options.map((opt) => (

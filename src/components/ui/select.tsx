@@ -310,6 +310,8 @@ export interface SelectContentProps
   searchPlaceholder?: string
   /** Renders the dropdown in a viewport portal so parent overflow never clips or pushes layout (default true). */
   portal?: boolean
+  /** Position the menu inside a relatively positioned dialog instead of the document. */
+  portalContainer?: React.RefObject<HTMLElement | null>
 }
 
 interface FloatingCoords {
@@ -325,6 +327,7 @@ export function SelectContent({
   searchable = false,
   searchPlaceholder = "Filter options...",
   portal = true,
+  portalContainer,
   className,
   children,
   style,
@@ -356,14 +359,18 @@ export function SelectContent({
     const trigger = ctx.triggerRef.current
     if (!trigger) return
     const rect = trigger.getBoundingClientRect()
-    const vw = window.innerWidth
-    const vh = window.innerHeight
+    const host = portalContainer?.current
+    const bounds = host?.getBoundingClientRect()
+    const x = (bounds?.left ?? 0) + (host?.clientLeft ?? 0)
+    const y = (bounds?.top ?? 0) + (host?.clientTop ?? 0)
+    const vw = host?.clientWidth ?? window.innerWidth
+    const vh = host?.clientHeight ?? window.innerHeight
     const margin = 8
     const gap = 6
     const width = Math.min(rect.width, vw - margin * 2)
-    const left = Math.min(Math.max(rect.left, margin), vw - width - margin)
-    const spaceBelow = vh - rect.bottom - margin - gap
-    const spaceAbove = rect.top - margin - gap
+    const left = Math.min(Math.max(rect.left - x, margin), vw - width - margin)
+    const spaceBelow = vh - (rect.bottom - y) - margin - gap
+    const spaceAbove = rect.top - y - margin - gap
     const placement: "bottom" | "top" =
       spaceBelow < 200 && spaceAbove > spaceBelow ? "top" : "bottom"
     const availSpace = placement === "bottom" ? spaceBelow : spaceAbove
@@ -377,10 +384,10 @@ export function SelectContent({
       width,
       placement,
       maxListHeight,
-      top: placement === "bottom" ? rect.bottom + gap : undefined,
-      bottom: placement === "top" ? vh - rect.top + gap : undefined,
+      top: placement === "bottom" ? rect.bottom - y + gap : undefined,
+      bottom: placement === "top" ? vh - (rect.top - y) + gap : undefined,
     })
-  }, [ctx.triggerRef, portal, searchable])
+  }, [ctx.triggerRef, portal, portalContainer, searchable])
 
   useIsomorphicLayoutEffect(() => {
     if (!ctx.open || !portal) return
@@ -500,7 +507,7 @@ export function SelectContent({
               transformOrigin: isTop ? "bottom center" : "top center",
               ...(portal && coords
                 ? {
-                    position: "fixed",
+                    position: portalContainer?.current ? "absolute" : "fixed",
                     left: coords.left,
                     width: coords.width,
                     top: coords.top,
@@ -586,7 +593,7 @@ export function SelectContent({
   )
 
   if (portal && typeof document !== "undefined") {
-    return createPortal(dropdownTree, document.body)
+    return createPortal(dropdownTree, portalContainer?.current ?? document.body)
   }
   return dropdownTree
 }

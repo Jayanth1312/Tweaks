@@ -294,13 +294,15 @@ export const RadioGroupItem = React.forwardRef<
             <motion.circle
               cx={10}
               cy={10}
+              r={4}
               fill="var(--color-bg)"
+              style={{ transformOrigin: "center", transformBox: "view-box" }}
               initial={false}
               animate={{
-                r: isChecked
+                scale: isChecked
                   ? pressed && !isDisabled && !prefersReducedMotion
-                    ? 3.1
-                    : 4
+                    ? 0.775
+                    : 1
                   : 0,
                 opacity: isChecked ? 1 : 0,
               }}
