@@ -57,9 +57,9 @@ Keep prose around 60–75 characters per line. Use `tabular-nums` for changing a
 | Context | Layout and behavior |
 | --- | --- |
 | Home | Center the introduction in `max-w-2xl`. Keep the mascot and skyline in the site frame. |
-| Catalog | Reuse [Layout](./src/components/layout/Layout.tsx), BackLink, CatalogHeaderDropdown and HeaderControls. The wide frame uses `max-w-325 px-4 sm:px-6 md:px-12`. Keep the sticky header readable over scrolling content with the existing gradual blur. |
+| Catalog | Reuse [Layout](./src/components/layout/Layout.tsx), BackLink, CatalogHeaderTabs with the Pills variant and HeaderControls. The wide frame uses `max-w-325 px-4 sm:px-6 md:px-12`. Keep the sticky header readable over scrolling content with the existing gradual blur. |
 | Gallery grid | Use `.components-grid` with 16px gaps. One column below 640px, two from 640px and three from 56rem. Keep each card a single focusable link. |
-| Detail studio | Use DetailShell. Keep navigation, reset, inspector, tweaks and code outside the example. Check that floating controls leave the main action reachable. |
+| Detail studio | Use DetailShell. Let users resize desktop navigation with SidebarResizer by dragging or using the arrow keys. Double-click or press Enter to reset the width. Keep navigation, reset, inspector, tweaks and code outside the example. Check that floating controls leave the main action reachable. |
 | Standalone preview | Render the example at real size and leave room for PreviewPage’s fixed theme control. The site header and footer are omitted. |
 
 ### Build a reusable page
@@ -112,7 +112,7 @@ Use [shared UI primitives](./src/components/ui/) throughout templates and site c
 
 ### Page template
 
-1. Put the reusable page in `src/pages-library/<slug>/<slug>-page.tsx`. Keep studio imports and scaling in the sibling `index.tsx` showcase wrapper. A library entry uses the existing `/pages/:slug` route.
+1. Put the reusable page in `src/pages-library/<slug>/<slug>-page.tsx`. Keep demo backgrounds, studio imports and scaling in the sibling `index.tsx` showcase wrapper. A library entry uses the existing `/pages/:slug` route.
 2. Add a [page registry](./src/pages-library/registry.ts) entry with slug, title, category, relevant views, blurb, summary, dependencies, showcase and raw source. List required Tweak primitives in `registryDependencies`.
 3. Check all three render modes. [PageCollection](./src/components/PageCollection.tsx) scales an inert 1152×720 thumbnail and overlays the category at the bottom. Avoid a second scale or autofocus. Test embedded scrolling in [PageDetail](./src/pages/PageDetail.tsx) and real-size interaction in [PreviewPage](./src/pages/PreviewPage.tsx). Billing has special layout handling in both files.
 

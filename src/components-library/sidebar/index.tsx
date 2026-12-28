@@ -43,7 +43,8 @@ const splitUtilities: SidebarItem[] = [{
   ],
 }]
 
-function AccountMenu({ compact, split, account, onChange }: {
+function AccountMenu({ right, compact, split, account, onChange }: {
+  right: boolean
   compact: boolean
   split: boolean
   account: typeof people[number]
@@ -60,7 +61,7 @@ function AccountMenu({ compact, split, account, onChange }: {
     <Menu.Root>
       <Menu.Trigger
         aria-label="Switch account"
-        className={`group flex h-11 w-full cursor-pointer items-center overflow-hidden rounded-xl px-1 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-(--color-fg)/30 ${split ? "gap-6" : "gap-2.5"}`}
+        className={`group flex h-11 w-full cursor-pointer items-center overflow-hidden rounded-xl px-[4px] py-1.5 ${right ? "flex-row-reverse" : ""} outline-none focus-visible:ring-2 focus-visible:ring-(--color-fg)/30 ${compact ? "justify-center" : split ? "gap-6" : "gap-2.5"}`}
       >
         <span className="inline-flex shrink-0 rounded-full ring-(--color-fg)/15 transition-shadow duration-150 group-hover:ring-2 group-data-popup-open:ring-2 motion-reduce:transition-none">
           <Avatar {...account} size={28} status="online" />
@@ -74,7 +75,7 @@ function AccountMenu({ compact, split, account, onChange }: {
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner
-          side={screen.width < 960 ? "top" : "right"}
+          side={screen.width < 960 ? "top" : right ? "left" : "right"}
           align={screen.width < 960 ? "start" : "end"}
           sideOffset={10}
           collisionPadding={12}
@@ -115,6 +116,7 @@ function AccountMenu({ compact, split, account, onChange }: {
 
 function WorkspaceSidebar({ slug, variant }: { slug: string; variant: SidebarVariant }) {
   const [mode, setMode] = useTweakString<SidebarMode>(slug, "mode", "expanded")
+  const [side] = useTweakString<"left" | "right">(slug, "side", "left")
   const [collapse] = useTweakString<"compact" | "closed">(slug, "collapse", "compact")
   const [searchable] = useTweakBoolean(slug, "search", false)
   const split = variant === "split"
@@ -125,6 +127,7 @@ function WorkspaceSidebar({ slug, variant }: { slug: string; variant: SidebarVar
   return (
     <div className="h-[clamp(340px,calc(100dvh-12rem),440px)] w-full max-w-[700px]">
       <Sidebar
+        side={side}
         variant={variant}
         mode={mode}
         onModeChange={setMode}
@@ -133,9 +136,11 @@ function WorkspaceSidebar({ slug, variant }: { slug: string; variant: SidebarVar
           split ? (
             <Layers size={19} aria-label="Tweak Studio" />
           ) : (
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-(--color-fg) text-(--color-bg)">
-                <Layers size={18} strokeWidth={1.8} />
+            <div className={`flex min-w-0 items-center gap-2.5 ${side === "right" ? "flex-row-reverse" : ""}`}>
+              <span className="grid w-9 shrink-0 place-items-center pointer-coarse:w-11">
+                <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-(--color-fg) text-(--color-bg)">
+                  <Layers size={18} strokeWidth={1.8} />
+                </span>
               </span>
               {!compact && (
                 <span className="truncate text-sm font-semibold">Tweak Studio</span>
@@ -148,7 +153,7 @@ function WorkspaceSidebar({ slug, variant }: { slug: string; variant: SidebarVar
         active={active}
         onSelect={setActive}
         searchable={searchable}
-        footer={<AccountMenu compact={compact} split={split} account={account} onChange={setAccount} />}
+        footer={<AccountMenu right={side === "right"} compact={compact} split={split} account={account} onChange={setAccount} />}
       >
         <div className="p-4 @[32rem]:p-6">
           <h2 className={`text-lg font-semibold [overflow-wrap:anywhere] @[32rem]:text-xl ${split ? "font-serif" : ""}`}>

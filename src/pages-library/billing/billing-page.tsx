@@ -19,8 +19,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 type PaymentMethodTab = "card" | "paypal" | "apple"
 
-const BACKDROP_SRC = "/images/auth-bg.jpg"
-const BACKDROP_FALLBACK = "https://tweaks.w1ne.workers.dev/images/auth-bg.jpg"
 const WIDE_LAYOUT_REM = 56 // Tailwind's @4xl container breakpoint.
 const FAVICON_SRC = "/favicon.svg"
 const FAVICON_FALLBACK = "https://tweaks.w1ne.workers.dev/favicon.svg"
@@ -77,7 +75,7 @@ function AppleMark() {
   )
 }
 
-export function BillingPage({ embedded = false }: { embedded?: boolean }) {
+export function BillingPage({ embedded = false, background }: { embedded?: boolean; background?: string }) {
   const pageRef = useRef<HTMLDivElement>(null)
   const [showBackdrop, setShowBackdrop] = useState(false)
   const [method, setMethod] = useState<PaymentMethodTab>("card")
@@ -97,7 +95,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
 
   useLayoutEffect(() => {
     const page = pageRef.current
-    if (!page) return
+    if (!page || !background) return
 
     const update = (width: number) => {
       const rootFontSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
@@ -109,7 +107,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
     })
     observer.observe(page)
     return () => observer.disconnect()
-  }, [])
+  }, [background])
 
   useLayoutEffect(() => {
     const el = cardPanelRef.current
@@ -316,15 +314,10 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
     >
       {!embedded && <Toaster position="bottom-right" closeButton />}
 
-      {showBackdrop && (
+      {background && showBackdrop && (
         <>
           <img
-            src={BACKDROP_SRC}
-            onError={(e) => {
-              if (e.currentTarget.src !== BACKDROP_FALLBACK) {
-                e.currentTarget.src = BACKDROP_FALLBACK
-              }
-            }}
+            src={background}
             alt=""
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"

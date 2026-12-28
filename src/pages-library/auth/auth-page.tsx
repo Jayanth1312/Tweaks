@@ -4,8 +4,6 @@ import { Input, PasswordInput } from "@/components/ui/input"
 
 type AuthMode = "signin" | "signup"
 
-const AUTH_BG_SRC = "/images/auth-bg.jpg"
-const AUTH_BG_FALLBACK = "https://tweaks.w1ne.workers.dev/images/auth-bg.jpg"
 const FAVICON_SRC = "/favicon.svg"
 const FAVICON_FALLBACK = "https://tweaks.w1ne.workers.dev/favicon.svg"
 
@@ -304,9 +302,11 @@ function AuthFormFields({ mode }: { mode: AuthMode }) {
 }
 
 export function AuthPage({
+  background,
   defaultMode = "signin",
   embedded = false,
 }: {
+  background?: string
   defaultMode?: AuthMode
   embedded?: boolean
 }) {
@@ -318,26 +318,22 @@ export function AuthPage({
 
   return (
     <div
-      className={`@container/auth relative w-full overflow-x-hidden bg-black text-(--color-fg) ${heightClass}`}
+      className={`@container/auth relative w-full overflow-x-hidden bg-(--color-surface) text-(--color-fg) ${heightClass}`}
     >
-      {/* Full-page stretched scenic background */}
-      <img
-        src={AUTH_BG_SRC}
-        onError={(e) => {
-          if (e.currentTarget.src !== AUTH_BG_FALLBACK) {
-            e.currentTarget.src = AUTH_BG_FALLBACK
-          }
-        }}
-        alt=""
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-      />
+      {background && (
+        <img
+          src={background}
+          alt=""
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+        />
+      )}
 
       {/* Mobile Header + Bottom Sheet */}
       <div className={`relative z-10 flex flex-col @3xl/auth:hidden ${heightClass}`}>
         <div className="relative flex h-52 shrink-0 flex-col justify-between px-6 pt-6 pb-12 text-white">
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-linear-to-b from-black/45 via-black/30 to-black/75"
+            className="absolute inset-0 bg-linear-to-b from-black/75 via-black/65 to-black/85"
           />
 
           <div className="relative z-10">
@@ -382,7 +378,7 @@ export function AuthPage({
       <div
         className={`relative z-10 hidden w-full items-center justify-center p-6 @3xl/auth:flex @5xl/auth:p-10 ${heightClass}`}
       >
-        <div className="grid w-full max-w-[940px] grid-cols-2 overflow-hidden rounded-xl shadow-2xl ring-1 ring-(--color-border)/50">
+        <div className={`grid w-full overflow-hidden rounded-xl ring-1 ring-(--color-border)/50 ${background ? "max-w-[940px] grid-cols-2 shadow-2xl" : "max-w-[470px] shadow-sm"}`}>
           {/* Left Panel: Theme-Aware Form */}
           <div className="flex flex-col justify-between bg-(--color-bg) px-7 py-6 text-(--color-fg) @5xl/auth:px-10 @5xl/auth:py-8">
             <div>
@@ -416,23 +412,24 @@ export function AuthPage({
             </p>
           </div>
 
-          {/* Right Panel: Transparent Window Showing Full-Page Background */}
-          <div className="relative flex min-h-[630px] flex-col justify-end overflow-hidden border-y-[10px] border-r-[10px] border-(--color-bg) bg-transparent p-7 @5xl/auth:p-9">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-linear-to-t from-black/65 via-black/25 to-transparent"
-            />
+          {background && (
+            <div className="relative flex min-h-[630px] flex-col justify-end overflow-hidden border-y-[10px] border-r-[10px] border-(--color-bg) bg-transparent p-7 @5xl/auth:p-9">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-linear-to-t from-black/65 via-black/25 to-transparent"
+              />
 
-            <blockquote className="relative z-10 w-full self-start text-left">
-              <p className="max-w-md text-base leading-relaxed font-medium text-white drop-shadow-md lg:text-lg">
-                &ldquo;Make every detail perfect, and limit the number of
-                details to perfect.&rdquo;
-              </p>
-              <footer className="mt-2 text-sm font-medium text-white/85 drop-shadow-sm">
-                &mdash; Jack Dorsey
-              </footer>
-            </blockquote>
-          </div>
+              <blockquote className="relative z-10 w-full self-start text-left">
+                <p className="max-w-md text-base leading-relaxed font-medium text-white drop-shadow-md lg:text-lg">
+                  &ldquo;Make every detail perfect, and limit the number of
+                  details to perfect.&rdquo;
+                </p>
+                <footer className="mt-2 text-sm font-medium text-white/85 drop-shadow-sm">
+                  &mdash; Jack Dorsey
+                </footer>
+              </blockquote>
+            </div>
+          )}
         </div>
       </div>
     </div>

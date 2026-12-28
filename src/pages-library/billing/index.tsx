@@ -33,7 +33,7 @@ function BillingStudioPreview() {
   return (
     <div ref={frame} className="h-full w-full">
       <div ref={canvas} className="h-full">
-        <BillingPage embedded />
+        <BillingPage background="/images/auth-bg.jpg" embedded />
       </div>
     </div>
   )
@@ -46,10 +46,10 @@ export default function BillingPageShowcase({
   if (standalone) {
     return (
       <div data-mobile-preview-surface>
-        <BillingPage />
+        <BillingPage background="/images/auth-bg.jpg" />
       </div>
     )
   }
 
-  return thumbnail ? <BillingPage embedded /> : <BillingStudioPreview />
+  return thumbnail ? <BillingPage background="/images/auth-bg.jpg" embedded /> : <BillingStudioPreview />
 }

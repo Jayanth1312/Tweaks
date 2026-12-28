@@ -43,6 +43,7 @@ import AlertDialogShowcase from "./alert-dialog"
 import AvatarShowcase from "./avatar"
 import ButtonGroupShowcase from "./button-group"
 import ContextMenuShowcase from "./context-menu"
+import RatingShowcase from "./rating"
 
 export interface ComponentProp {
   name: string
@@ -3065,7 +3066,7 @@ export function Example() {
     blurb: "Classic and split sidebars with compact and fully closed states.",
     summary:
       "Classic navigation expands folders inline. Split navigation keeps a persistent icon rail beside the selected section. Both layouts support search, pinned utilities and a custom footer.",
-    interaction: "Try Split in Controls to see the Settings panel. Collapse it with the toggle beside its title, then select a rail icon to open that section.",
+    interaction: "Drag the right edge to resize an expanded desktop sidebar. Double-click to reset. Try Split in Controls to see the Settings panel. Collapse it with the toggle beside its title, then select a rail icon to open that section.",
     dependencies: [
       { name: "motion" },
       { name: "lucide-react" },
@@ -3086,6 +3087,7 @@ export function Example() {
         type: "SidebarItem[]",
         description: "Navigation entries with optional counts and children.",
       },
+      { name: "side", type: '"left" | "right"', description: "Anchor navigation to the left (default) or right edge." },
       { name: "variant", type: '"classic" | "split"', description: "Show children inline or in a section panel." },
       { name: "mode", type: "SidebarMode", description: "Expanded, compact or closed." },
       { name: "utilities", type: "SidebarItem[]", description: "Navigation pinned above the footer." },
@@ -3135,6 +3137,10 @@ export function Example() {
       {
         path: "components/ui/sidebar.tsx",
         content: (await import("@/components/ui/sidebar.tsx?raw")).default,
+      },
+      {
+        path: "components/ui/sidebar-resizer.tsx",
+        content: (await import("@/components/ui/sidebar-resizer.tsx?raw")).default,
       },
       {
         path: "components/ui/sidebar-toggle-icon.tsx",
@@ -3443,6 +3449,42 @@ export function Example() {
       },
     ],
     component: ContextMenuShowcase,
+  },
+  {
+    slug: "rating",
+    title: "Rating",
+    category: "Selection",
+    blurb: "Choose a score from one to five stars.",
+    summary: "A group of native radio buttons with a star for each score. Hover to preview a rating or use the arrow keys to change it.",
+    interaction: "Select a star or focus the group and use the arrow keys.",
+    dependencies: [{ name: "lucide-react" }, { name: "motion" }, { name: "cn" }],
+    installPackages: ["lucide-react", "motion", "cn"],
+    props: [
+      { name: "value", type: "number", description: "Controlled score from 1 to 5, or 0 for no selection." },
+      { name: "defaultValue", type: "number", description: "Initial uncontrolled score. Defaults to 0." },
+      { name: "onValueChange", type: "(value: number) => void", description: "Called when a score is selected." },
+      { name: "size", type: '"sm" | "md" | "lg"', description: "Star size. Defaults to medium." },
+      { name: "name", type: "string", description: "Field name for form submission." },
+      { name: "disabled", type: "boolean", description: "Disables all five options." },
+    ],
+    usage: `import { Rating } from "@/components/ui/rating"
+
+export function Example() {
+  return <Rating name="experience" aria-label="Your experience" defaultValue={4} />
+}`,
+    hasBlueprint: true,
+    loadFiles: async () => [
+      {
+        path: "components/ui/rating.tsx",
+        content: (await import("@/components/ui/rating.tsx?raw")).default,
+      },
+      { path: "lib/utils.ts", content: (await import("@/lib/utils.ts?raw")).default },
+      {
+        path: "lib/motion-tokens.ts",
+        content: (await import("@/lib/motion-tokens.ts?raw")).default,
+      },
+    ],
+    component: RatingShowcase,
   },
 ]
 

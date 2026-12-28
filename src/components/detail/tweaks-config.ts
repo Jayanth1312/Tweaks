@@ -109,6 +109,16 @@ export const COMPONENT_TWEAKS: Record<string, readonly TweakControl[]> = {
   sidebar: [
     {
       kind: "segmented",
+      key: "side",
+      label: "Side",
+      defaultValue: "left",
+      options: [
+        { value: "left", label: "Left" },
+        { value: "right", label: "Right" },
+      ],
+    },
+    {
+      kind: "segmented",
       key: "variant",
       label: "Variant",
       defaultValue: "classic",
@@ -227,6 +237,20 @@ export const COMPONENT_TWEAKS: Record<string, readonly TweakControl[]> = {
     },
   ],
   "context-menu": [{ kind: "toggle", key: "nested", label: "Submenu", defaultValue: true }],
+  rating: [
+    {
+      kind: "segmented",
+      key: "size",
+      label: "Star size",
+      defaultValue: "md",
+      options: [
+        { value: "sm", label: "Small" },
+        { value: "md", label: "Medium" },
+        { value: "lg", label: "Large" },
+      ],
+    },
+    { kind: "toggle", key: "disabled", label: "Disabled", defaultValue: false },
+  ],
   button: [
     {
       kind: "select",

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { useLocation } from "wouter"
 import { RotateCcw } from "runeicons-react/icons/RotateCcw"
@@ -157,6 +157,9 @@ function DetailShellInner({ meta, children, fullPagePreview }: DetailShellProps)
   const frameRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const screenSize = useScreenSize()
+  const [customWidth, setCustomWidth] = useState<number>()
+  const maxWidth = Math.max(224, Math.min(440, screenSize.width - 472))
+  const sidebarWidth = Math.min(customWidth ?? (screenSize.width >= 1024 ? 288 : 256), maxWidth)
   const isMobile = screenSize.lessThan("md")
   const reduceMotion = useReducedMotion() ?? false
   const { showSidebar, setShowSidebar } = useSidebar()
@@ -285,15 +288,15 @@ function DetailShellInner({ meta, children, fullPagePreview }: DetailShellProps)
       <div
         data-mobile-preview-surface={fullPagePreview ? "" : undefined}
         className={cn(
-          "h-dvh overflow-hidden bg-(--color-panel) p-1.5 font-sans text-(--color-fg) sm:p-2",
+          "h-dvh overflow-clip bg-(--color-panel) p-1.5 font-sans text-(--color-fg) sm:p-2",
           fullPagePreview && "max-md:bg-(--color-surface) max-md:p-0"
         )}
       >
         <div className={cn(
           "detail-page relative flex h-full gap-2 bg-transparent font-sans",
           fullPagePreview && "max-md:gap-0"
-        )}>
-          <Sidebar mobileHidden={isMobile && infoOpen} />
+        )} style={{ "--sidebar-offset": `${sidebarWidth + 8}px` } as CSSProperties}>
+          <Sidebar width={sidebarWidth} maxWidth={maxWidth} onResize={setCustomWidth} mobileHidden={isMobile && infoOpen} />
 
           <DescriptionPanel
             item={meta}
@@ -351,12 +354,12 @@ function DetailShellInner({ meta, children, fullPagePreview }: DetailShellProps)
                     hasSidebar &&
                     !infoOpen &&
                     !isMobile &&
-                    "md:pr-[clamp(0px,calc(100%-448px),264px)] lg:pr-[clamp(0px,calc(100%-448px),296px)]",
+                    "md:pr-[clamp(0px,calc(100%-448px),var(--sidebar-offset))]",
                   meta.fullStage &&
                     hasSidebar &&
                     !infoOpen &&
                     !isMobile &&
-                    "md:[--stage-center-pr:clamp(0px,calc(100%-448px),264px)] lg:[--stage-center-pr:clamp(0px,calc(100%-448px),296px)]"
+                    "md:[--stage-center-pr:clamp(0px,calc(100%-448px),var(--sidebar-offset))]"
                 )}
               >
                 <div className="relative h-full w-full">
@@ -388,7 +391,7 @@ function DetailShellInner({ meta, children, fullPagePreview }: DetailShellProps)
                         meta.fullStage &&
                           hasSidebar &&
                           !isMobile &&
-                          "md:pr-[clamp(0px,calc(100%-448px),264px)] lg:pr-[clamp(0px,calc(100%-448px),296px)]"
+                          "md:pr-[clamp(0px,calc(100%-448px),var(--sidebar-offset))]"
                       )}
                     >
                       <div className="relative max-[52rem]:[body:has(agentation-toolbar)_&]:mr-16">

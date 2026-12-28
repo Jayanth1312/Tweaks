@@ -5159,7 +5159,30 @@ function CalendarBlueprint() {
 /* Registry Map                                                               */
 /* -------------------------------------------------------------------------- */
 
+function RatingBlueprint() {
+  return (
+    <DraftSurface>
+      <MeasureH x1={32} x2={188} y={40} label="156" />
+      <MeasureV x={22} y1={56} y2={84} label="28" />
+      <path d="M26 70H194 M32 46V94 M188 46V94" stroke="currentColor" strokeDasharray="3 3" opacity={0.25} />
+      {[0, 1, 2, 3, 4].map((index) => (
+        <path
+          key={index}
+          transform={`translate(${46 + index * 32} 70)`}
+          d="M0 -14 L4.4 -5 L14 -3.6 L7 3.3 L8.7 13 L0 8.4 L-8.7 13 L-7 3.3 L-14 -3.6 L-4.4 -5 Z"
+          stroke="currentColor"
+          strokeLinejoin="round"
+          strokeWidth={1.5}
+          fill="currentColor"
+          fillOpacity={index < 4 ? 0.8 : 0}
+        />
+      ))}
+    </DraftSurface>
+  )
+}
+
 const COMPONENT_BLUEPRINTS: Record<string, () => JSX.Element> = {
+  rating: RatingBlueprint,
   "sidebar": () => <WorkspaceBlueprint slug="sidebar" />,
   "table": () => <WorkspaceBlueprint slug="table" />,
   "textarea": () => <WorkspaceBlueprint slug="textarea" />,

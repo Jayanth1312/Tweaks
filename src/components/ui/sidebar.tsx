@@ -1,3 +1,4 @@
+import { SidebarResizer } from "./sidebar-resizer"
 import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from "react"
 import { Minus, Plus, Search } from "lucide-react"
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react"
@@ -30,6 +31,7 @@ export interface SidebarProps {
   onSelect: (label: string) => void
   mode: SidebarMode
   onModeChange: (mode: SidebarMode) => void
+  side?: "left" | "right"
   variant?: SidebarVariant
   collapseTo?: "compact" | "closed"
   defaultSection?: string
@@ -48,6 +50,7 @@ function NavRow({
   item,
   selected,
   compact,
+  right = false,
   highlightIcon = compact,
   expanded,
   onClick,
@@ -55,6 +58,7 @@ function NavRow({
   item: SidebarLink
   selected: boolean
   compact?: boolean
+  right?: boolean
   highlightIcon?: boolean
   expanded?: boolean
   onClick: () => void
@@ -74,7 +78,7 @@ function NavRow({
         "relative isolate flex h-9 cursor-pointer items-center pointer-coarse:h-11 rounded-[9px] text-left text-sm font-medium whitespace-nowrap text-(--color-fg)/70 outline-none transition-colors hover:text-(--color-fg) focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--color-fg)/30",
         compact
           ? "mx-auto size-9 justify-center p-0 pointer-coarse:size-11"
-          : "w-full gap-1 pr-2",
+          : cn("w-full gap-1", right ? "flex-row-reverse pl-2" : "pr-2"),
         selected && "text-(--color-fg)",
         selected && !(highlightIcon && item.icon) && "bg-(--color-fg)/[0.065] dark:bg-(--color-fg)/10",
       )}
@@ -101,13 +105,13 @@ function NavRow({
         <>
           <span className="truncate">{item.label}</span>
           {item.count != null && (
-            <span className="ml-auto min-w-5 rounded-md border border-(--color-border) bg-(--color-panel) px-1 text-center text-[11px] leading-[18px] tabular-nums">
+            <span className={cn(right ? "mr-auto" : "ml-auto", "min-w-5 rounded-md border border-(--color-border) bg-(--color-panel) px-1 text-center text-[11px] leading-[18px] tabular-nums")}>
               {item.count}
             </span>
           )}
           {expanded !== undefined && (
             <motion.span
-              className="ml-auto text-(--color-muted)"
+              className={cn(right ? "mr-auto" : "ml-auto", "text-(--color-muted)")}
               initial={false}
               animate={{ rotate: expanded ? 180 : 0 }}
               transition={reduced ? { duration: 0 } : springs.bouncy}
@@ -120,7 +124,7 @@ function NavRow({
     </motion.button>
   )
   return compact ? (
-    <Tooltip content={item.label} side="right" delayDuration={180}>
+    <Tooltip content={item.label} side={right ? "left" : "right"} delayDuration={180}>
       {row}
     </Tooltip>
   ) : (
@@ -136,6 +140,7 @@ export function Sidebar({
   onSelect,
   mode,
   onModeChange,
+  side = "left",
   variant = "classic",
   collapseTo = "compact",
   defaultSection,
@@ -144,10 +149,13 @@ export function Sidebar({
   children,
 }: SidebarProps) {
   const frame = useRef<HTMLDivElement>(null)
-  const [mobile, setMobile] = useState(false)
+  const [frameWidth, setFrameWidth] = useState(0)
+  const [customWidth, setCustomWidth] = useState<number>()
+  const mobile = frameWidth > 0 && frameWidth < 512
   const id = useId()
   const reduced = useReducedMotion()
   const [query, setQuery] = useState("")
+  const right = side === "right"
   const restoreToggleFocus = useRef(false)
   const search = useRef<HTMLInputElement>(null)
   const entries = [...items, ...utilities]
@@ -160,12 +168,18 @@ export function Sidebar({
   const compact = mode === "compact"
   const framed = children != null
   const closed = mode === "closed"
+  const maxWidth = mobile
+    ? Math.min(400, frameWidth)
+    : framed && frameWidth ? Math.min(400, frameWidth - 200) : 400
+  const minWidth = Math.min(224, maxWidth)
+  const defaultWidth = split ? (framed ? 280 : 316) : 276
+  const width = Math.min(customWidth ?? defaultWidth, maxWidth)
   const overlay = framed && mobile && mode === "expanded"
 
   useEffect(() => {
     const element = frame.current
     if (!element) return
-    const observer = new ResizeObserver(([entry]) => setMobile(entry.contentRect.width < 512))
+    const observer = new ResizeObserver(([entry]) => setFrameWidth(Math.floor(entry.contentRect.width)))
     observer.observe(element)
     return () => observer.disconnect()
   }, [])
@@ -244,6 +258,7 @@ export function Sidebar({
     return (
       <div key={item.label}>
         <NavRow
+          right={right}
           item={item}
           compact={icons}
           highlightIcon={icons}
@@ -272,10 +287,11 @@ export function Sidebar({
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={transition}
-              className="overflow-hidden pl-[27px]"
+              className={cn("overflow-hidden", right ? "pr-[27px]" : "pl-[27px]")}
             >
               {visible.map((child) => (
                 <NavRow
+                  right={right}
                   key={child.label}
                   item={child}
                   selected={active === child.label}
@@ -293,7 +309,7 @@ export function Sidebar({
   }
 
   const toggle = (
-    <Tooltip content={toggleLabel} side="right" delayDuration={180}>
+    <Tooltip content={toggleLabel} side={right ? "left" : "right"} delayDuration={180}>
       <Button
         size="icon"
         variant="ghost"
@@ -316,7 +332,7 @@ export function Sidebar({
           onModeChange(mode === "expanded" ? collapseTo : "expanded")
         }}
       >
-        <SidebarToggleIcon showSidebar={mode === "expanded"} animateOnMount className="size-5" />
+        <SidebarToggleIcon showSidebar={mode === "expanded"} animateOnMount className={cn("size-5", right && "-scale-x-100")} />
       </Button>
     </Tooltip>
   )
@@ -358,34 +374,38 @@ export function Sidebar({
           inert={closed}
           data-state={mode}
           data-variant={variant}
+          data-side={side}
           role={overlay ? "dialog" : undefined}
           aria-modal={overlay || undefined}
           aria-label="Workspace navigation"
           initial={framed ? false : { width: 36, opacity: 0 }}
-          animate={framed ? undefined : { width: compact ? 52 : split ? 316 : 276, opacity: 1 }}
+          style={framed ? { width: closed ? 0 : compact ? 52 : width } : undefined}
+          animate={framed ? undefined : { width: compact ? 52 : width, opacity: 1 }}
           exit={{ width: 36, opacity: 0 }}
           transition={transition}
           className={cn(
             "relative flex h-full shrink-0 flex-col overflow-hidden text-(--color-fg)",
             framed
-              ? "w-[min(276px,100cqw)] bg-(--color-surface) transition-[width] duration-[240ms] ease-[cubic-bezier(.22,1,.36,1)] data-[variant=split]:data-[state=expanded]:w-[min(280px,100cqw)] data-[state=compact]:w-[52px] data-[state=closed]:w-0 dark:data-[variant=split]:bg-(--color-surface-2) motion-reduce:transition-none"
+              ? "bg-(--color-surface) dark:data-[variant=split]:bg-(--color-surface-2) transition-[width] duration-[240ms] has-[[role=separator]:active]:transition-none motion-reduce:transition-none"
               : "max-w-full rounded-[19px] border border-(--color-border) bg-(--color-panel) shadow-[0_2px_4px_rgb(0_0_0/0.035),0_12px_36px_-12px_rgb(0_0_0/0.13)] dark:bg-(--color-surface-2)",
-            framed && mobile && "absolute inset-y-0 left-0 z-20",
+            framed && mobile && cn("absolute inset-y-0 z-20", right ? "right-0" : "left-0"),
+            right && "items-end",
           )}
         >
-          <div className="flex min-h-0 flex-1">
+          <div
+            style={{ width: compact ? 52 : width }}
+            className={cn("flex min-h-0 flex-1", right && "flex-row-reverse")}
+          >
             <div
               className={cn(
                 "flex min-h-0 shrink-0 flex-col pt-2 pointer-coarse:pt-1",
-                split
-                  ? "w-[52px] items-center"
-                  : cn("w-[276px] max-w-[100cqw] px-2 pointer-coarse:px-1", compact && "[&>nav]:w-9 pointer-coarse:[&>nav]:w-11"),
+                icons ? "w-[52px] items-center" : "w-full px-[calc(26px-1.125rem)] pointer-coarse:px-[calc(26px-1.375rem)]",
               )}
             >
               {split && (
                 <div
                   aria-hidden
-                  className="pointer-events-none absolute inset-y-1 left-1 w-[44px] rounded-[13px] border border-(--color-border) bg-(--color-panel) dark:bg-(--color-panel-float)"
+                  className={cn(right ? "right-[4px]" : "left-[4px]", "pointer-events-none absolute inset-y-1 w-[44px] rounded-[13px] border border-(--color-border) bg-(--color-panel) dark:bg-(--color-panel-float)")}
                 />
               )}
               <div
@@ -393,6 +413,7 @@ export function Sidebar({
                   "relative mb-2 flex h-9 shrink-0 items-center gap-1 pointer-coarse:h-11",
                   compact && "group/logo w-9 pointer-coarse:w-11",
                   icons ? "justify-center" : "justify-between",
+                  right && "flex-row-reverse",
                 )}
               >
                 {compact ? (
@@ -413,6 +434,7 @@ export function Sidebar({
                 >
                   {compact && searchable && (
                     <NavRow
+                      right={right}
                       compact
                       item={{ label: "Search navigation", icon: <Search /> }}
                       selected={false}
@@ -427,6 +449,15 @@ export function Sidebar({
                     filter &&
                     !entries.some((item) => matches(item) || links(item).some(matches)) &&
                     noResults}
+                  {compact && (
+                    <button
+                      type="button"
+                      aria-label="Expand sidebar"
+                      aria-controls={id}
+                      className="flex-1 cursor-col-resize outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--color-accent)"
+                      onClick={() => onModeChange("expanded")}
+                    />
+                  )}
                   {utilities.length > 0 && (
                     <div className="mt-auto w-full pt-3">{utilities.map(renderItem)}</div>
                   )}
@@ -440,14 +471,9 @@ export function Sidebar({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: compact || closed ? 0 : 1 }}
                 transition={transition}
-                className={cn(
-                  "flex shrink-0 flex-col px-2 pt-2 pointer-coarse:px-1 pointer-coarse:pt-1",
-                  framed
-                    ? "w-[min(228px,max(0px,calc(100cqw-52px)))]"
-                    : "w-[264px]",
-                )}
+                className="flex min-w-0 flex-1 flex-col px-2 pt-2 pointer-coarse:px-1 pointer-coarse:pt-1"
               >
-                <div className="mb-2 flex h-9 shrink-0 items-center justify-between gap-1 pl-1 pointer-coarse:h-11 font-serif text-base font-semibold">
+                <div className={cn("mb-2 flex h-9 shrink-0 items-center justify-between gap-1 pointer-coarse:h-11 font-serif text-base font-semibold", right ? "flex-row-reverse pr-1" : "pl-1")}>
                   <span className="truncate">{current?.label}</span>
                   {mode === "expanded" && toggle}
                 </div>
@@ -459,6 +485,7 @@ export function Sidebar({
                   >
                     {panelLinks.map((link) => (
                       <NavRow
+                        right={right}
                         key={link.label}
                         item={link}
                         selected={active === link.label}
@@ -473,10 +500,27 @@ export function Sidebar({
           </div>
           {footer && (
             <div
-              className={cn("relative shrink-0 px-2 pt-3 pb-2", !split && "w-[276px] max-w-[100cqw]", compact && "w-[52px]")}
+              style={{ width: compact ? 52 : width }}
+              className="relative shrink-0 px-[8px] pt-3 pb-2"
             >
               {footer}
             </div>
+          )}
+          {!closed && (
+            <SidebarResizer
+              label="Resize workspace sidebar"
+              side={side}
+              width={compact ? 52 : width}
+              min={compact ? 52 : minWidth}
+              max={maxWidth}
+              className={cn(compact && "max-w-[6px]", mobile && "pointer-coarse:hidden")}
+              onToggle={() => onModeChange(compact ? "expanded" : collapseTo)}
+              onResize={(next) => {
+                if (compact && next === 52) return
+                setCustomWidth(next === undefined ? undefined : Math.max(minWidth, next))
+                if (compact) onModeChange("expanded")
+              }}
+            />
           )}
         </motion.aside>
       )}
@@ -486,7 +530,7 @@ export function Sidebar({
   return (
     <TooltipProvider>
       {framed ? (
-        <div ref={frame} className={cn("@container relative flex h-full w-full overflow-hidden rounded-[18px] border border-(--color-border) text-(--color-fg)", split ? "bg-(--color-surface) dark:bg-(--color-surface-2)" : "bg-(--color-panel) dark:bg-(--color-panel-float)")}>
+        <div ref={frame} className={cn("@container relative flex h-full w-full overflow-hidden rounded-[18px] border border-(--color-border) text-(--color-fg)", right && "flex-row-reverse", split ? "bg-(--color-surface) dark:bg-(--color-surface-2)" : "bg-(--color-panel) dark:bg-(--color-panel-float)")}>
           {navigation}
           {mobile && <div aria-hidden className={cn("shrink-0", compact || (overlay && collapseTo === "compact") ? "w-[52px]" : "w-0")} />}
           {overlay && (
@@ -499,7 +543,7 @@ export function Sidebar({
             />
           )}
           <div inert={overlay} className={cn("relative flex min-w-0 flex-1 flex-col", split && "m-1 overflow-hidden rounded-[13px] border border-(--color-border) bg-(--color-panel) dark:bg-(--color-panel-float)")}>
-            {closed && <div className="shrink-0 px-2 pt-2 pointer-coarse:px-1 pointer-coarse:pt-1">{toggle}</div>}
+            {closed && <div className={cn("shrink-0 px-2 pt-2 pointer-coarse:px-1 pointer-coarse:pt-1", right && "self-end")}>{toggle}</div>}
             <div className="min-h-0 flex-1 overflow-auto">{children}</div>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { SidebarResizer } from "@/components/ui/sidebar-resizer"
 import {
   Fragment,
   createContext,
@@ -762,7 +763,12 @@ function SidebarNav({
   )
 }
 
-export function Sidebar({ mobileHidden = false }: { mobileHidden?: boolean }) {
+export function Sidebar({ mobileHidden = false, width, maxWidth, onResize }: {
+  mobileHidden?: boolean
+  width: number
+  maxWidth: number
+  onResize: (width: number | undefined) => void
+}) {
   const [pathname] = useLocation()
   const { showSidebar, toggleSidebar, setShowSidebar } = useSidebar()
   const reduceMotion = useReducedMotion() ?? false
@@ -776,9 +782,11 @@ export function Sidebar({ mobileHidden = false }: { mobileHidden?: boolean }) {
     <>
       <aside
         aria-label="Components navigation"
-        className="hidden h-full w-64 shrink-0 flex-col md:flex lg:w-72"
+        style={{ width }}
+        className="relative hidden h-full shrink-0 flex-col md:flex"
       >
         <SidebarNav />
+        <SidebarResizer label="Resize catalog sidebar" width={width} min={224} max={maxWidth} onResize={onResize} className="translate-x-[10px]" />
       </aside>
 
       {!mobileHidden && (

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
 import { AnatomyLicenseNotice } from "@/components/showcase/AnatomyLicenseNotice"
 import { AnimatedTitle } from "@/components/showcase/AnimatedTitle"
-import { CatalogHeaderDropdown } from "@/components/showcase/CatalogHeaderDropdown"
+import { CatalogHeaderTabs } from "@/components/showcase/CatalogHeaderTabs"
 import { useComponentSearch } from "@/components/showcase/ComponentSearchModal"
 import {
   COMPONENTS_REGISTRY,
@@ -169,7 +169,7 @@ export function Components() {
         <BackLink href="/" label="Home" />
       </div>
 
-      <div className="sticky top-0 z-40 -mx-4 mb-3 flex items-center justify-between gap-2 px-4 py-3 sm:-mx-6 sm:mb-5 sm:gap-3 sm:px-6 md:-mx-12 md:px-12">
+      <div className="sticky top-0 z-40 -mx-4 mb-3 flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:-mx-6 sm:mb-5 sm:gap-3 sm:px-6 md:-mx-12 md:px-12">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 -bottom-6 -z-10 backdrop-blur-md"
@@ -184,8 +184,8 @@ export function Components() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 -bottom-6 -z-10 bg-linear-to-b from-(--color-bg) via-(--color-bg)/85 to-transparent"
         />
-        <CatalogHeaderDropdown current="components" />
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+        <CatalogHeaderTabs current="components" />
+        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
           <SearchButton />
           <Button
             type="button"
@@ -208,26 +208,28 @@ export function Components() {
         </div>
       </div>
 
-      {sortByCategory && grouped ? (
-        <div className="space-y-10">
-          {grouped.map((group) => (
-            <section key={group.category}>
-              <div className="mb-4">
-                <AnimatedTitle
-                  title={group.category}
-                  right={`${group.items.length}`}
-                  className="text-lg font-normal tracking-tight text-foreground"
-                />
-              </div>
-              <ComponentCollection components={group.items} />
-            </section>
-          ))}
-        </div>
-      ) : (
-        <ComponentCollection components={sortedById} />
-      )}
+      <div id="catalog-panel" role="tabpanel" aria-labelledby="catalog-tab-components">
+        {sortByCategory && grouped ? (
+          <div className="space-y-10">
+            {grouped.map((group) => (
+              <section key={group.category}>
+                <div className="mb-4">
+                  <AnimatedTitle
+                    title={group.category}
+                    right={`${group.items.length}`}
+                    className="text-lg font-normal tracking-tight text-foreground"
+                  />
+                </div>
+                <ComponentCollection components={group.items} />
+              </section>
+            ))}
+          </div>
+        ) : (
+          <ComponentCollection components={sortedById} />
+        )}
+      </div>
 
-      <div className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 sm:right-6 sm:bottom-6 [body:has(agentation-toolbar)_&]:bottom-20">
+      <div className="fixed right-5 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-50 [body:has(agentation-toolbar)_&]:right-19">
         <AnatomyLicenseNotice className="squircle-corners h-10 w-10 rounded-xl border border-(--color-border) bg-(--color-surface-2)" />
       </div>
     </div>

@@ -2,6 +2,7 @@ import type { ComponentEntry } from "@/components-library/registry"
 import AuthPageShowcase from "./auth"
 import BillingPageShowcase from "./billing"
 import SettingsShowcase from "./settings"
+import InboxShowcase from "./inbox"
 
 export interface PageEntry extends ComponentEntry {
   registryDependencies?: string[]
@@ -17,7 +18,7 @@ export const PAGES_REGISTRY: PageEntry[] = [
     blurb:
       "Split-screen sign in and sign up flow with simple inputs, a frosted see-through component preview on desktop, and a bottom-sheet layout on mobile.",
     summary:
-      "A complete Sign In and Sign Up page built from Tweak UI primitives (Button, Input, and PasswordInput). Desktop displays a minimal split-screen layout with a frosted glass component preview over a scenic sunset backdrop; mobile adapts into a top scenic banner with a rounded bottom sheet.",
+      "Sign in or create an account with Button, Input and PasswordInput. The template defaults to a centered form. Pass a background URL to enable the split layout shown in the preview.",
     dependencies: [{ name: "Button" }, { name: "Input" }],
     registryDependencies: ["button", "input"],
     component: AuthPageShowcase,
@@ -34,7 +35,7 @@ export const PAGES_REGISTRY: PageEntry[] = [
     category: "Billing & Payment",
     viewsLabel: "Credit Card · PayPal · Apple Pay",
     blurb:
-      "Focused payment method updater with a Credit card / PayPal / Apple Pay switcher, live 3D card preview over a scenic backdrop, and clean billing contact fields.",
+      "Update payment details with a live card preview and billing contact fields. The scenic background is optional.",
     summary:
       "A clean, two-column Billing & Payment page composed from Tweak UI primitives (CardField, Tabs, RadioGroup, Switch, Checkbox, Input, EmailInput, Button, Badge, and Sonner) with annual/monthly pricing, promo code support (TWEAK20), inline validation, and Credit card / PayPal / Apple Pay tabs.",
     dependencies: [
@@ -50,7 +51,7 @@ export const PAGES_REGISTRY: PageEntry[] = [
     ],
     registryDependencies: [
       "card-field",
-      "tabs",
+      "tab-group",
       "radio-group",
       "switch",
       "checkbox",
@@ -110,6 +111,36 @@ export function Preferences() {
       {
         path: "lib/chat-settings.ts",
         content: (await import("@/lib/chat-settings.ts?raw")).default,
+      },
+    ],
+  },
+  {
+    slug: "inbox",
+    title: "Inbox",
+    category: "Notifications",
+    viewsLabel: "All · Unread · Archived",
+    blurb: "Review notifications, mark them as read and archive finished conversations.",
+    summary: "Filter workspace updates by read status, clear unread items in bulk and restore archived notifications. The preview uses local data that resets on reload.",
+    usage: `import { InboxPage } from "@/pages/inbox"
+
+export function Notifications() {
+  return <InboxPage defaultItems={[
+    { id: "1", kind: "comment", title: "New comment", message: "Ready for review", time: "Just now" },
+  ]} />
+}`,
+    props: [
+      { name: "defaultItems", type: "InboxItem[]", description: "Initial notifications for local state." },
+      { name: "items", type: "InboxItem[]", description: "Controlled notifications supplied by your app." },
+      { name: "onChange", type: "(items: InboxItem[]) => void", description: "Receive the updated list after each action." },
+    ],
+    dependencies: [{ name: "Button" }, { name: "Tabs" }, { name: "lucide-react" }],
+    installPackages: ["lucide-react"],
+    registryDependencies: ["button", "tab-group"],
+    component: InboxShowcase,
+    loadFiles: async () => [
+      {
+        path: "pages-library/inbox/inbox-page.tsx",
+        content: (await import("./inbox/inbox-page.tsx?raw")).default,
       },
     ],
   },
